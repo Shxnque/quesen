@@ -28,10 +28,25 @@ is the network-free replacement for that verification need.
 3. The integrity binding holds (`prod-1` -> `prod-2` changes the hash), so a prior receipt
    does not bind a mutated call.
 
-The six cases (3 OWASP-agentic + 3 loopx prepared-Effect) recompute **byte-for-byte identical**
-to the live-engine receipts previously captured in the fixtures — that equivalence is the
-whole point: the hosted engine is now an *optimisation*, not a *trust dependency*, for this
-subset.
+The kit has 98 cases:
+
+| Family | Cases | Basis |
+| --- | --- | --- |
+| `owasp_agentic`, `loopx_prepared_effect` | 6 | captured from the hosted engine |
+| `live_matrix` | 42 | sent to the hosted engine (1.11.0); the listed result is what it returned |
+| `attestation` | 20 | engine-derived, with a test attester registered |
+| `destination` | 8 | engine-derived, with a destination registry |
+| `canonicalization` | 7 | engine-derived |
+| `relabel` | 14 | engine-derived: a declared egress under every `action.kind` label |
+| `contradiction` | 1 | engine-derived: typed error, not a decision |
+
+"Engine-derived" cases need a registry the hosted engine does not have (it has no attesters
+or trusted destinations registered), or were added after the last live capture. The kit
+marks each case with its basis. The same kit file is the test fixture for the private
+engine and for both SDKs, so all four are held to one set of expectations.
+
+For each case the verifier recomputes decision, reason codes, input hash, risk score,
+confidence, tags and the trust assessment.
 
 ## Run it
 
@@ -49,12 +64,14 @@ No signup, no key, no network. Drop it straight into CI:
 
 This kit reproduces the **contract-level** decision/reasons/hash for the egress/authority
 subset. It does **not** publish the production risk weighting/thresholds, does **not** make
-the production ruleset `commit_sha` publicly checkoutable. Receipts produced by this offline
-reference are unsigned; receipts from the hosted engine are Ed25519-signed over four fields
-only (see `verify/README.md`).
+the production engine source behind `commit_sha` public. Receipts produced by this offline
+reference are unsigned; receipts from the hosted engine carry an Ed25519-signed envelope
+(check one with `verify/verify_receipt_envelope.py`).
 
 ## Files
 
-- `egress_authority_conformance.json` — self-contained cases with offline-recomputed expected
-  `{decision, reason_codes, input_snapshot_hash}`, keyed by `ruleset_commit_sha` + `engine_version`.
+- `egress_authority_conformance.json` — the cases, the registries they use and the expected results.
+- `ruleset_manifest.json` — the current ruleset manifest (identical to `GET /tsc/ruleset`); its
+  SHA-256 is the `ruleset.hash` signed into every receipt.
+- `rulesets/` — every published manifest by version, so older receipts can be matched to their rules.
 - `verify_conformance.py` — offline, stdlib-only, zero-network verifier (CI-droppable).

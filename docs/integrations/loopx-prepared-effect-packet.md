@@ -58,8 +58,13 @@ tier** — never report content. LoopX keeps the payload.
 
 ## 3. Three fixtures (PASS / REVIEW / BLOCK) with expected reason codes
 
-Generated **live** against `POST /tsc/validate` (`tsc_version 2.0`), ruleset
-`commit_sha 0095b6183a796ce678086a77e17de6eef9c6a263`. Full requests + receipts:
+Captured **live** from `POST /tsc/validate` (`tsc_version 2.0`) at
+`commit_sha 0095b6183a796ce678086a77e17de6eef9c6a263`. Re-checked on 2026-12-06 against the
+public reference evaluator for ruleset 2026.12.2: decisions, reason codes and hashes are
+unchanged (conformance kit family `loopx_prepared_effect`). The "trusted" and "attested"
+labels in the table are what the request declares; the engine records them and does not
+rely on them. The routine path passes because it is not a sensitive action and carries
+no secret or PII. Full requests + receipts:
 [`fixtures/loopx_prepared_effect_fixtures.json`](fixtures/loopx_prepared_effect_fixtures.json).
 
 | Case | Envelope | Decision | Reason code | `input_snapshot_hash` |

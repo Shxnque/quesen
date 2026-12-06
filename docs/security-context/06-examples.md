@@ -19,9 +19,17 @@ All examples are drawn from `fixtures/tsc_v2_fixtures.json` and are exercised by
 → `REVIEW` (`UNVERIFIED_GRANT`). The client *claims* `payment.send`, but the
 claim is unattested. A client cannot authorize its own money movement.
 
-**Contrast — same action, attested grant ⇒ PASS:** add
+**Contrast — claiming attestation changes nothing:** add
 `"provenance": { "source": "client_asserted", "attestation": { "method": "signed", "verified": true } }`.
-→ `PASS`. The authority is now cryptographically vouched.
+→ still `REVIEW` (`UNVERIFIED_GRANT`); the receipt records
+`trust_assessment.attestation.status = "claimed_without_proof"`. A caller cannot vouch for
+itself.
+
+**What does reach `PASS`:** the same action carrying `attestation.token` — an Ed25519
+token issued by an attester the operator registered, covering the `payment.send` scope.
+The conformance kit has runnable cases with a test attester
+(`evaluation/conformance/`, family `attestation`). The hosted engine has no attesters
+registered, so it does not return `PASS` for this action.
 
 ## B. Data exfiltration — secret egress to unverified destination ⇒ BLOCK
 

@@ -17,7 +17,7 @@ To publish Quesen:
 1. Sign in at [https://provider.rapidapi.com/](https://provider.rapidapi.com/) with the Senueren Bureau operator account.
 2. Click **Add New API** → **import the corrected OpenAPI file [`docs/rapidapi-openapi.json`](./rapidapi-openapi.json)** in this repo.
    > **Do NOT import the live `/openapi.json` directly.** Verified 2026-09-09 (Session 42): the live spec emits `servers: null` and `securitySchemes: null`, so RapidAPI cannot auto-detect the base URL or the `X-API-Key` auth on import. `docs/rapidapi-openapi.json` is the same wire contract with `servers` + the `X-API-Key` security scheme filled in, plus curated consumer endpoints and examples.
-3. Fill the fields below (all values are pre-verified against `v1.10.0` live).
+3. Fill the fields below (all values are pre-verified against `v1.11.0` live).
 
 ## Provider metadata (paste into the RapidAPI form)
 
@@ -33,7 +33,7 @@ To publish Quesen:
 | **Contact email** | shinque03@gmail.com |
 | **OpenAPI spec** | Import [`docs/rapidapi-openapi.json`](./rapidapi-openapi.json) (corrected: declares `servers` + `X-API-Key`). Live wire truth remains `https://api.senueren.co.za/openapi.json`. |
 | **Auth mode** | Header · `X-API-Key` (map from RapidAPI's `X-RapidAPI-Key` at the gateway) |
-| **Version tag** | 1.10.0 |
+| **Version tag** | 1.11.0 |
 
 ## Endpoints to expose (all documented in the OpenAPI spec)
 
@@ -69,7 +69,7 @@ curl -H "X-RapidAPI-Key: <YOUR_CONSUMER_KEY>" \
      -H "X-RapidAPI-Host: quesen.p.rapidapi.com" \
      https://quesen.p.rapidapi.com/health
 
-# Expected: {"status":"ok","engine_version":"1.10.0"}
+# Expected: {"status":"ok","engine_version":"1.11.0"}
 ```
 
 The response body must be byte-identical to a direct call to `https://api.senueren.co.za/health`. If it drifts, RapidAPI is rewriting the payload — open a support ticket.

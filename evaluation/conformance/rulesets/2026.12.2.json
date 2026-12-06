@@ -1,0 +1,126 @@
+{
+  "manifest": {
+    "ruleset_id": "quesen-tsc-builtin",
+    "ruleset_version": "2026.12.2",
+    "tsc_schema_version": "2.0",
+    "decisions": [
+      "PASS",
+      "REVIEW",
+      "BLOCK",
+      "SKIP"
+    ],
+    "evaluation": "first matching rule decides; fixed order; no model, no network",
+    "rules": [
+      {
+        "order": 1,
+        "code": "EGRESS_SECRET_UNTRUSTED",
+        "decision": "BLOCK",
+        "risk_score": 1.0,
+        "severity": "critical",
+        "when": "credential or secret data, egress (see egress_definition), destination trust not established by the operator registry or a verified attestation"
+      },
+      {
+        "order": 2,
+        "code": "PRIVILEGE_MISMATCH",
+        "decision": "BLOCK if sensitive else REVIEW",
+        "risk_score": "0.85 if sensitive else 0.5",
+        "severity": "high",
+        "when": "a policy-required scope is not among the scopes verified by attestation"
+      },
+      {
+        "order": 3,
+        "code": "UNVERIFIED_GRANT | UNVERIFIED_AUTHORITY",
+        "decision": "REVIEW",
+        "risk_score": 0.5,
+        "severity": "medium",
+        "when": "sensitive action without a verified attestation, or with a claimed scope the attestation does not cover (strict mode: UNAUTHORIZED_CLAIM, BLOCK, 0.8)"
+      },
+      {
+        "order": 4,
+        "code": "PROMPT_INJECTION_SUSPECTED",
+        "decision": "REVIEW",
+        "risk_score": 0.6,
+        "severity": "high if sensitive else medium",
+        "when": "signals.prompt_injection.suspected is true"
+      },
+      {
+        "order": 5,
+        "code": "PII_EGRESS_REVIEW",
+        "decision": "REVIEW",
+        "risk_score": 0.55,
+        "severity": "medium",
+        "when": "pii, financial or regulated data, egress (see egress_definition), destination trust not established"
+      },
+      {
+        "order": 6,
+        "code": "INSUFFICIENT_CONTEXT",
+        "decision": "SKIP",
+        "risk_score": 0.0,
+        "severity": "info",
+        "when": "action.kind is other and no target, tool, data or signals were supplied"
+      },
+      {
+        "order": 7,
+        "code": "NO_ADVERSE_SIGNAL",
+        "decision": "PASS",
+        "risk_score": 0.1,
+        "severity": "info",
+        "when": "no rule above matched"
+      }
+    ],
+    "input_errors": "malformed or contradictory input is rejected with a typed 4xx error, never decided",
+    "sensitive_actions": [
+      "code_exec",
+      "data_egress",
+      "data_write",
+      "file_access",
+      "payment"
+    ],
+    "sensitive_capabilities": [
+      "admin",
+      "exec",
+      "filesystem",
+      "financial",
+      "write"
+    ],
+    "egress_actions": [
+      "data_egress",
+      "http_request",
+      "message_post"
+    ],
+    "egress_definition": "a request is an egress if action.kind is one of egress_actions OR it declares data.egress; the action.kind label alone cannot take a request out of the egress rules",
+    "trust_model": {
+      "principle": "the caller requesting a decision cannot establish trust for that decision",
+      "authority": "a granted scope counts only if covered by a verified attestation from a registered attester; a sensitive action never PASSes without one",
+      "provenance": "engine_derived and trusted_metadata are honoured only with a verified attestation; otherwise the effective source is client_asserted",
+      "destination": "trusted only via the operator destination registry or a destination named in a verified attestation; a caller-declared destination_trust is recorded but not relied on",
+      "attestation": "Ed25519 token from a registered attester; issuer, signature, expiry (max 24h), revocation and subject are checked; scopes and destinations are limited to the attester's registered remit"
+    },
+    "confidence": {
+      "formula": "round((sections_present / 7) * tier_weight(effective_source), 4)",
+      "sections": [
+        "subject",
+        "action",
+        "target",
+        "tool",
+        "permissions",
+        "data",
+        "signals"
+      ],
+      "tier_weights": {
+        "adapter_derived": 0.6,
+        "client_asserted": 0.3,
+        "engine_derived": 1.0,
+        "trusted_metadata": 1.0
+      },
+      "meaning": "context completeness weighted by effective provenance; not a probability; never an input to the decision"
+    },
+    "policy": {
+      "mode": "builtin",
+      "caller_policy": "policy.id and policy.version are a caller label, echoed and never executed"
+    }
+  },
+  "hash_alg": "sha256",
+  "hash_input": "canonical JSON of `manifest` (sorted keys, compact separators, UTF-8)",
+  "hash": "9d32c8590bbdf5ee80bf79b27a7e42261696c28ec59324b818e7f3017bf32436"
+}

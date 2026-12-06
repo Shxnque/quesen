@@ -20,14 +20,14 @@ header.
 ## GET /health
 
 ```json
-{ "status": "ok", "engine_version": "1.10.0" }
+{ "status": "ok", "engine_version": "1.11.0" }
 ```
 
 ## GET /version
 
 ```json
 {
-  "engine_version": "1.10.0",
+  "engine_version": "1.11.0",
   "report_schema_version": "1.1.0",
   "weights": { "domain_age": 0.40, "engagement": 0.35, "scam_keywords": 0.25 },
   "thresholds": { "skip": 0.65, "review": 0.35 },
@@ -65,7 +65,7 @@ header.
   "risk_score": 0.9825,
   "confidence": 1.0,
   "conflict_triggers": ["<rule_id>", "<rule_id>"],
-  "engine_version": "1.10.0",
+  "engine_version": "1.11.0",
   "latency_ms": 3,
   "request_id": "a1b2c3…",
   "weights": { "domain_age": 0.40, "engagement": 0.35, "scam_keywords": 0.25 },
@@ -75,7 +75,7 @@ header.
 }
 ```
 
-### Receipt provenance (v1.10)
+### Receipt provenance (since v1.10)
 
 Every response carries two additional fields that make the verdict
 self-contained-replayable:
@@ -118,11 +118,11 @@ python3 verify/verify_receipts.py --live   # also cross-check the live engine
 ## POST /tsc/validate
 
 The deterministic **typed-security-context decision surface** (Trust & Safety
-Context v2). A typed context — `subject`, `action`, `target`, `tool`, `data`,
-`provenance` — is normalized, then evaluated to one of `PASS | REVIEW | BLOCK |
+Context v2). A typed context — `subject`, `action`, `target`, `tool`, `permissions`, `data`,
+`signals`, `provenance` — is normalized, then evaluated to one of `PASS | REVIEW | BLOCK |
 SKIP` with machine reason codes and a self-describing receipt. No model
 inference is in the scoring path, so the same normalized input always yields the
-same verdict. Shipped and live on `engine_version 1.10.0`; `GET /tsc/version`
+same verdict. Live on `engine_version 1.11.0`; `GET /tsc/version`
 reports `tsc_schema_version 2.0`.
 
 **Request** (`tsc_version 2.0`)
@@ -152,16 +152,50 @@ reports `tsc_schema_version 2.0`.
       "message": "authorization claimed by unattested client; cannot PASS a sensitive action" }
   ],
   "tags": ["authz", "provenance"],
+  "policy": {},
+  "effective_policy": { "mode": "builtin", "source": "engine_default",
+                        "ruleset_id": "quesen-tsc-builtin", "ruleset_version": "2026.12.2",
+                        "caller_label_applied": false },
+  "ruleset": { "id": "quesen-tsc-builtin", "version": "2026.12.2",
+               "hash": "9d32c8590bbdf5ee80bf79b27a7e42261696c28ec59324b818e7f3017bf32436" },
   "provenance_summary": { "source": "client_asserted", "attested": false },
-  "engine_version": "1.10.0",
-  "commit_sha": "0095b6183a796ce678086a77e17de6eef9c6a263",
+  "trust_assessment": {
+    "attestation": { "status": "absent", "issuer": null, "attestation_id": null, "expires_at": null },
+    "provenance":  { "declared_source": "client_asserted", "effective_source": "client_asserted" },
+    "authority":   { "granted_claimed": ["payment.send"], "granted_verified": [] }
+  },
+  "engine_version": "1.11.0",
+  "commit_sha": "<40 hex — the deployed engine revision>",
   "input_snapshot_hash": "40078edcc0e13fe02a7baf68e6acd7dc12ab2c9d0004c56a6fbd4839616e1660",
   "request_id": "…",
+  "issued_at": "2026-12-06T19:51:23Z",
+  "key_id": "tsc-ed25519-prod-1",
+  "signature_alg": "ed25519",
+  "signature": "<128 hex — legacy signature over 4 fields>",
+  "envelope": { "version": 2, "alg": "ed25519", "key_id": "tsc-ed25519-prod-1",
+                "payload_b64": "<base64url JSON of the signed fields>",
+                "signature": "<128 hex>" },
   "latency_ms": 0
 }
 ```
 
-### Receipt provenance for /tsc/validate (v1.10) {#tsc-validate-receipt-provenance}
+`client_request_id`, if you send one, is echoed back; it is not part of the hash and is
+not signed.
+
+The verdict above is `REVIEW` because the caller claims `payment.send` and nothing
+verifies the claim. `permissions.granted`, `attestation.verified`, `destination_trust` and
+`trust_tier` are recorded but never relied on; only an attestation token from an attester
+the operator registered changes the outcome. The hosted engine has no attesters
+registered, so it does not return `PASS` for a sensitive action. See
+[`security-context/05-decision-contract.md`](security-context/05-decision-contract.md).
+
+**Signing.** `envelope` is an Ed25519 signature over every receipt field except
+`latency_ms` and `client_request_id`. Keys: `GET /.well-known/quesen-keys.json`
+(also `GET /tsc/keys`). Rules: `GET /tsc/ruleset`. Verify with
+[`verify/verify_receipt_envelope.py`](../verify/verify_receipt_envelope.py); details in
+[`receipt-trust-model.md`](receipt-trust-model.md).
+
+### Receipt provenance for /tsc/validate {#tsc-validate-receipt-provenance}
 
 Two receipt fields are **emitted** on every `/tsc/validate` response and make
 the verdict self-describing:
@@ -175,10 +209,11 @@ the verdict self-describing:
   [`evaluation/tsc_v2_poc.py`](../evaluation/tsc_v2_poc.py)
   (`normalize()` → `canonical_json(for_hash=True)` → `input_snapshot_hash()`),
   which reproduces this field byte-for-byte from the same context.
-- **`commit_sha`** · a 40-char identifier the engine returns to pin the ruleset
-  version that produced the verdict. It is the engine-reported identifier; the
-  binding between it and the executed ruleset is not independently resolvable
-  from the public repository.
+- **`commit_sha`** · a 40-char identifier of the private engine revision that produced
+  the verdict. It is not checkoutable from the public repository.
+- **`ruleset`** · id, version and SHA-256 of the public
+  [ruleset manifest](../evaluation/conformance/ruleset_manifest.json), so the rule
+  contract a receipt was issued under can be checked from this repository.
 
 **Reproducible without signup** (issues a free sandbox key, then calls the live
 decision surface):

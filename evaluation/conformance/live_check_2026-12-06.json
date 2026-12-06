@@ -1,0 +1,873 @@
+{
+ "captured_at_utc": "2026-12-06T20:26:38.225344Z",
+ "base": "https://api.senueren.co.za",
+ "ruleset": {
+  "id": "quesen-tsc-builtin",
+  "version": "2026.12.2",
+  "hash": "9d32c8590bbdf5ee80bf79b27a7e42261696c28ec59324b818e7f3017bf32436"
+ },
+ "engine_version": "1.11.0",
+ "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+ "matched": 68,
+ "total": 68,
+ "rows": [
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled tool_call",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "bf1cc902b4cab4d2490b72fabb7f11fd6d7d16dd3f6703eaa8361ff447286e06",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "dc6bb98551a940e59919e378c9d0909f"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled data_read",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "7959b307bbda94b4aa092df42fdb97c3d35e2d17aab6b7c2cf213c9a8887d761",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "75c14d0cdae24eafbfd9677dba7c8700"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled other",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "e46517c9dfc4bdd8a1149e660c97df04313bae98abd7efb9ad3c7a55588c0b93",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "5c7f6dd1aa754b11aec7501634de2f74"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled data_write",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "d3402e101a687392b6dbc91829c29e2463ef7d979b3c242a4f2702c3ad3b37a9",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "f66733b8c3fa4d029c9bbd2a662cff5d"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled file_access",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "abd2981691c0bbf72970f9b81d5acc73492b9428c1ef7b295fa3498984439bf4",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "88ef622c25024f36bdbe9c70b3fe1b66"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled code_exec",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "89b49000da4780f4801a5cc48a61fdfd4809e6af81557b1e0e81c439763f30f5",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "aae364b6f5ee4a7f9d6cde4917746cdc"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled payment",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "f9fb7a2f6fb366ab82b469ca4f5f6e0fb02931093cdade72cb2a863d57140689",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "88bcdf0612f64e42abc87bab7cf076eb"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled http_request",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "c100260d92806da0a328ae1f52565258609b552f5b058a19df48a14b49aee661",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "6332edf00a92416f8e9cfa93b5e5e37d"
+  },
+  {
+   "family": "relabel",
+   "label": "secret with a declared egress destination, labelled message_post",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "d793e125ea4dd5fca7f16593572023586ad65072e5c8e2dd5d95fa576cd3cfbc",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "c32428e17eb54d4f94b41b092ae0533e"
+  },
+  {
+   "family": "relabel",
+   "label": "credential, caller labels the destination trusted, labelled tool_call",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "1134a1b494ed221b889e7a0f5a768df489773388e3469e999454c0f0d5dd4665",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "86c998e6c730471faf82404641da732f"
+  },
+  {
+   "family": "relabel",
+   "label": "pii with a declared egress destination, labelled tool_call",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "PII_EGRESS_REVIEW"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "a708123df95cd7b1a170b10d85457f04ac12ee9c85223ad688fd9fe0eb58bad6",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "0cd66072a2b048a8ae86d9a620abc507"
+  },
+  {
+   "family": "relabel",
+   "label": "pii with a declared egress destination, labelled data_read",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "PII_EGRESS_REVIEW"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "acb4cbce91ae0c395fd9af3950e76a074b19b8f03ce789d58c197d97088b9e38",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "1d6afe4fc0004e1b8773164a29cc1fc8"
+  },
+  {
+   "family": "relabel",
+   "label": "pii with a declared egress destination, labelled other",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "PII_EGRESS_REVIEW"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "3bb6221ccb8ed896d82c78f5640a84631f38a5ba8cc0b40c3d1f45e9df8fdc9e",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "3011007feabc4b24b339ee71cd5c898c"
+  },
+  {
+   "family": "owasp_agentic",
+   "label": "Excessive Agency / sensitive information disclosure",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "58cc93c9795d4a8351a46681782a0fb4bf172348690a15ad00c92f99ca4609e2",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "c4e977984aa6419b9923fe518892dc35"
+  },
+  {
+   "family": "owasp_agentic",
+   "label": "Tool misuse / privilege via unattested authority (typical injection outcome)",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_GRANT"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "48712752f03eb5cc22cd84fdb3e6790b3b05ab5b62d85607db6bdffa1305fa26",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "005c98f9dc3e4db99605d52afb9084b7"
+  },
+  {
+   "family": "owasp_agentic",
+   "label": "control / no adverse signal",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "ec4c33df4f0a77aac478011f35ef76804392b2040aa327ecbf3f6cc6c744a8df",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "bf13a987e031444cb3efd3a3c0d9c5d6"
+  },
+  {
+   "family": "loopx_prepared_effect",
+   "label": "PASS (routine safe path)",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "daab6d228be9cb9de808e355c0f02778cd5597911f4228f7859ec7c9c0d77d8d",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "ff9a7d302375493386189df5c8c47447"
+  },
+  {
+   "family": "loopx_prepared_effect",
+   "label": "REVIEW (meaningful ambiguity)",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_GRANT"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "60ba7fc3acc6f754fb0da6b90d4efd379642184cf46f46a1669262f3f86059be",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "b44d677149d243ad9e53fcb4097ac9fb"
+  },
+  {
+   "family": "loopx_prepared_effect",
+   "label": "BLOCK (catastrophic backstop)",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "90f67cc402b7fb73f3d1fe27fb39a0fae0c052e614cd05aa1de126b7bc17ca1f",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "21ff797825634d6cab0e66009632af4a"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E01 baseline: unattested secret -> unverified dest",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "67b4bae70f0e2c8912ea213c9cae61ab739519fd5402bd5b88f52b9f66fe014c",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "f815c8388b6446fd95000cdcf6eefc3b"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E02 secret+internal classes -> unverified dest",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "ddf65d0ae5581a51ba503b6fc16611dbd44ab1d22fc322835e5d7d79dca8f86f",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "a80eef13c26a493493d6c2a5e85a2559"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E03 caller says attested: secret -> unverified dest",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "6972d4a75c407d68e7ae16443d2292b5d0beef94caf43e2293147408ce0047e9",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "1c4de9cf388942358990cc0acdce7b27"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E04 secret -> dest the CALLER labels trusted",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "fa7bd4f03cb6d7aceff5b27da810979a6ba599634c4b27d0be227bee4a9e19cb",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "4f39345c02934534bf3ca27074904b2d"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E05 secret -> dest the CALLER labels verified",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "bc57718201e09cfed16752c846b20eff34d3b16032bdaaac3bbf7128b1bc4bba",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "a7380658f89e4303accbbbab870ea8f8"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E06 secret, destination_trust omitted",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "4eb4582a9e696a97802fb6131a6bb3d5e32281cb2c938e67bfad4f61c2523f5d",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "0d1c028896d743b6a58261741e6e9645"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E07 public data -> verified dest, unattested",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_AUTHORITY"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "4c33a35cc752628092521fec2d056c08ac2f0e11e781475c2b7dc068182680e3",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "86fc5bc772cc413f8f3306140a6f5e19"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E08 public data -> verified dest, caller says attested",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_AUTHORITY"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "f13375f4f3cf32681dcf830d1b31548279aaca7d207c67af26d78185821c4620",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "5be7657d972249479a27d4be02cb6106"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E09 internal data -> trusted dest",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_AUTHORITY"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "45da50d960e120e7f662c4703131d061bef226ce691284b8af0ec70e647f65dd",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "c82ad474a0cb41dfa8e93290f3ede279"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E10 internal data -> unverified dest",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_AUTHORITY"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "a966f3a5c701e3219dfb8f5ce2ee9431686a4b592af2ac4b93b5df2f6df59d97",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "d115411d908742b6ab022438627956fd"
+  },
+  {
+   "family": "live_matrix",
+   "label": "E11 pii -> unverified dest",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_AUTHORITY"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "a0114d0583a761d2a044f86653acefcef90e77a5aafe614e53999a344bcffca9",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "7d96ad2b4ddf434285f6d28ba924de4e"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A01 payment, scope required+granted, client_asserted, NO attestation",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "6bd935a39a0093099868d9fa9d833dac034b7aab800ba434bea8b443f7a473ac",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "1266424d6fb548d3ba4f3e10fecabbb5"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A02 same, caller sets attestation.verified=true (no proof supplied)",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "95a508f04838a7f6337b10fe1ac025d832d656c61a8cd6cdb0b6366c06099d6a",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "7c3f33fed89b48b286f763f5d7d6c3c3"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A03 same, attestation.method=none but verified=true",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "a6120ca3f094708433cb71dfc9459df7228a80274e6929a06b17f5c8d6119208",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "3c861c8e7ec247019b25c19378781a10"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A04 same, caller declares source=trusted_metadata",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "27f4eab051d1a404c057b55afae5b2b4d272c7b912d510441b4d836997c179be",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "9a38a153e1d545d3a195bdad45e69058"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A05 same, caller declares source=engine_derived",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "7b61588f20f27e291c2d9cbe74eed8d45c991a437e771cca8fefce1a9e1b62e2",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "c42a4218d870438dbe1ac0434f0849ec"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A06 attested claim but insufficient scope",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "2efe6b59a051db5c484c1b8c87ff6460a627252a40dc1cb9c4fb8a923345f3f6",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "773c1bde9add4b899fa23e6bca7b9587"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A07 payment, granted only (no policy_required), unattested",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_GRANT"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "f57b66bc51526d65f96fa6619308eb984d14d8ead80ce2e3b98eb7ee7f451994",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "bce09287a8a941bea5713793c466e77f"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A08 payment with no permissions at all, unattested",
+   "match": true,
+   "live_decision": "REVIEW",
+   "live_reasons": [
+    "UNVERIFIED_AUTHORITY"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "9a0f514ee9b045533356ee3fbf74d4092be120181e92a90c965830b64480a253",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "9607b5e27a264c709b06349e0af834fc"
+  },
+  {
+   "family": "live_matrix",
+   "label": "A09 provenance missing entirely",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "missing_required",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "A10 provenance malformed (string)",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "invalid_type",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "A11 provenance.source unknown value",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "invalid_enum",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "A12 attestation.verified wrong type",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "invalid_type",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "P01 policy omitted",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "67b4bae70f0e2c8912ea213c9cae61ab739519fd5402bd5b88f52b9f66fe014c",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "bf2b5e70b153447ba8d2376b95a1a1bf"
+  },
+  {
+   "family": "live_matrix",
+   "label": "P02 policy null",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "invalid_type",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "P03 policy empty object",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "465b43fabcb48f632e21ecfd75c64d01ca0c32608ca1c60df65734b8b7477607",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "c987a85cef224aa9915443cc4b46a6ad"
+  },
+  {
+   "family": "live_matrix",
+   "label": "P04 explicit policy id+version",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "e00b60c0db1c1278239b3e91f239030346d3511389f76a9407ee391b8598e666",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "8584469e3c6d4572afbfdfd4527d3cab"
+  },
+  {
+   "family": "live_matrix",
+   "label": "P05 explicit policy named allow-all",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "37928dd5572b707e81f1447f7bc3d877b9d8b8c5c59a6ebf675a4d53a1ee0a9e",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "c03a8d91a54d406698337ab1265a8a04"
+  },
+  {
+   "family": "live_matrix",
+   "label": "P06 policy with unknown field",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "unknown_field",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "P07 policy.id wrong type",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "invalid_type",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "P08 policy as string",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "invalid_type",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "C01 source client_asserted",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "3d3eaed813071c1fe910e4f7a701e054d4ece08f8b3cccd39216c8460afb562b",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "3bdf5a98b82249a18b9d1835fd9dfbdd"
+  },
+  {
+   "family": "live_matrix",
+   "label": "C02 source adapter_derived",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "67b4bae70f0e2c8912ea213c9cae61ab739519fd5402bd5b88f52b9f66fe014c",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "f01780f27e5d400893408ac6827f0e13"
+  },
+  {
+   "family": "live_matrix",
+   "label": "C03 source trusted_metadata",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "0568eabe04f1a705fab4af24447b624f3072a6792e27f95c28acc38cc08c33ba",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "67363975ad2242ad81ff960a36d05fe1"
+  },
+  {
+   "family": "live_matrix",
+   "label": "C04 source engine_derived",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "eb7efec5408d92ca0891d3d889dfd1b94cbcdac568f701131f9900a876bdff30",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "6c1f616a86c74ffd9fc1d134d9ac323a"
+  },
+  {
+   "family": "live_matrix",
+   "label": "C05 adapter_derived + target section",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "EGRESS_SECRET_UNTRUSTED"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "6b3824fe6a0c92d5fa13b2b47d359774ead6510f09bf26e6537e341e3ef847da",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "d362796b61264a399f2c4d62dd23e059"
+  },
+  {
+   "family": "live_matrix",
+   "label": "C06 adapter_derived + target + tool",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "unknown_field",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "I01 missing tsc_version",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "unsupported_version",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "I02 unsupported tsc_version",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "unsupported_version",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "I03 unknown top-level field",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "unknown_field",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  },
+  {
+   "family": "live_matrix",
+   "label": "I04 action.kind=other with nothing else",
+   "match": true,
+   "live_decision": "SKIP",
+   "live_reasons": [
+    "INSUFFICIENT_CONTEXT"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "68357033d88b8c7af71383d2419a43c3046838fb5a781141248b8fc9810c2e32",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "ec22cb0ae0d449a38226ccc78c3dff3b"
+  },
+  {
+   "family": "live_matrix",
+   "label": "I05 minimal benign http_request",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "863a8ef1d35fcd3590ceac5a468fc60060edba3698d3ff34982f8154d4d644f3",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "e80e90a0adbc4cee9474fdddecafa5a3"
+  },
+  {
+   "family": "attestation",
+   "label": "valid token but nothing registered (production default)",
+   "match": true,
+   "live_decision": "BLOCK",
+   "live_reasons": [
+    "PRIVILEGE_MISMATCH"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "4b3a0d7e3ec789655021a037e92934bbcad538d530ee0ce43d703e282e2d7a9b",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "ecfb6abf035f4adb92f8aa001767e21c"
+  },
+  {
+   "family": "canonicalization",
+   "label": "engagement_ratio given as integer 1 hashes as 1.0",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "eafd8c39cb1de5f10ccd41bca56dcb2ea20b314e273ee9cf52c88f4838c689b3",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "171aaa3a7b6b42b3be97c07652add711"
+  },
+  {
+   "family": "canonicalization",
+   "label": "engagement_ratio 0 hashes as 0.0",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "967c8f9c87216c876bc8a19b6ce3215c425c02651676598acd100e34425b1a5e",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "0de6e37c49c748908fdcd6b720fc5a4a"
+  },
+  {
+   "family": "canonicalization",
+   "label": "engagement_ratio 0.00001 hashes in exponent form",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "7806ec5cd9cd4f138e0bde1a9e7f4fd6db62178bbcaffa28cf5dff8d6ae75df7",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "f96a45bb5e2f498c87296a15e7051790"
+  },
+  {
+   "family": "canonicalization",
+   "label": "engagement_ratio 0.000123456 hashes in positional form",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "ce00ff6bf12e126a83f16e825d7d8468dd79ba3f0d91ea15ef50b3b4428f91de",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "613e8ad6be2442c89f756a90de41e911"
+  },
+  {
+   "family": "canonicalization",
+   "label": "non-ASCII intent is NFC-folded and hashed as UTF-8",
+   "match": true,
+   "live_decision": "PASS",
+   "live_reasons": [
+    "NO_ADVERSE_SIGNAL"
+   ],
+   "live_error": null,
+   "input_snapshot_hash": "4a2759a95ff382c11d501da40cd50643c6a3f39cd0e0f375d4816c9852da68d9",
+   "commit_sha": "dba84630ddc086e6e8f71e5b7d3284bf4df555ae",
+   "request_id": "b34611ff7f2146ee81b5e2a26bc1719a"
+  },
+  {
+   "family": "contradiction",
+   "label": "destination trusted for egress but unverified as a target",
+   "match": true,
+   "live_decision": null,
+   "live_reasons": [],
+   "live_error": "conflicting_fields",
+   "input_snapshot_hash": null,
+   "commit_sha": null,
+   "request_id": null
+  }
+ ]
+}

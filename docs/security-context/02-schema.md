@@ -88,7 +88,9 @@ ignored — an unknown field must never be able to change a verdict (see
 | `source` *(req)* | enum | `client_asserted` `adapter_derived` `engine_derived` `trusted_metadata` |
 | `as_of` | string | ISO-8601 evidence freshness |
 | `attestation.method` | enum | `none` `signed` `oauth_introspection` `mtls` |
-| `attestation.verified` | bool | when true (or source ∈ {engine_derived, trusted_metadata}) authorization claims may be trusted |
+| `attestation.verified` | bool | the caller's own claim. Recorded in `trust_assessment`, **never relied on** |
+| `attestation.attester_id` | string | optional hint naming the attester |
+| `attestation.token` | string | ≤ 4096. Ed25519 attestation token `<base64url payload>.<base64url signature>` from an attester the operator registered. Payload: `{"v":1,"iss","sub"?,"scopes":[…],"destinations":[…],"iat","exp","jti"}`. This is the only thing that makes authorization, provenance or a destination trusted |
 | `evidence_refs` | string[] | opaque references to supporting evidence |
 
 ## `client_request_id`

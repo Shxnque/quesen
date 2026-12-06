@@ -27,7 +27,7 @@ Response:
   "price_per_call": 0.0,
   "rate_limit_per_min": 30,
   "starter_credits": 1000,
-  "engine_version": "1.10.0"
+  "engine_version": "1.11.0"
 }
 ```
 
@@ -57,7 +57,7 @@ Response (abridged):
     "R3: Scam keywords present + unusually high engagement",
     "R4: New domain + 3 or more scam keywords"
   ],
-  "engine_version": "1.10.0",
+  "engine_version": "1.11.0",
   "request_id": "…",
   "input_snapshot_hash": "8f5a847af8e6e6d9…",
   "weights": { "...": "..." },

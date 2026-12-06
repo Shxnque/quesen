@@ -1,36 +1,50 @@
 #!/usr/bin/env python3
 """
-TSC v2 Reference POC  ·  Quesen Typed Security Context Contract (P1, design-only)
-================================================================================
+TSC v2 reference evaluator  ·  Quesen Typed Security Context contract
+=====================================================================
 
-This is a REFERENCE harness that proves the P1 contract is implementable and
-DETERMINISTIC. It is NOT the production engine and imports NO engine source.
-It lives in the PUBLIC repo so any integrator (in any language) can reproduce
-the canonicalization, normalization, validation, and decision semantics.
+A public, offline re-implementation of the decision the hosted engine makes at
+`POST /tsc/validate`. It is NOT the production engine and imports no engine source.
+Standard library only (the Ed25519 check for attestation tokens is implemented here),
+no network. Any integrator, in any language, can read it and reproduce canonicalization,
+normalization, validation and the decision rules.
 
-It proves four things and exits non-zero if any fails:
+Rules implemented: ruleset `quesen-tsc-builtin` version 2026.12.2 (engine 1.11.0). The
+ruleset manifest and its hash are in `conformance/ruleset_manifest.json`; the hosted
+engine serves the same manifest at `GET /tsc/ruleset`.
 
-  1. DETERMINISM            same context  -> identical canonical JSON, hash, verdict
-  2. NORMALIZATION-EQUIV    semantically-equal contexts (casing/whitespace/order/
-                            duplicates) -> identical canonical JSON, hash, verdict
-  3. TYPED VALIDATION       malformed contexts -> stable typed errors, never a crash
-  4. SECURITY INVARIANTS    - unattested client-asserted grants cannot force PASS
-                              on a sensitive action
-                            - credential/secret egress to an unverified destination
-                              is BLOCKed
-                            - untrusted text (action.intent / injection patterns)
-                              is never interpreted as policy
-                            - unknown top-level fields are rejected, not ignored
+The governing rule since engine 1.11.0: the party asking for a decision cannot supply
+the evidence that grants it.
+  * `provenance.attestation.verified: true` with no token is a claim, not proof.
+  * `provenance.source: trusted_metadata | engine_derived | adapter_derived` is a
+    self-description; without a verified attestation it is treated as client_asserted.
+  * `data.egress.destination_trust: trusted | verified` is a label; destination trust
+    comes only from the operator's registry or a verified attestation.
+  * A sensitive action never PASSes without a verified attestation, whether or not a
+    grant was asserted.
 
-Python 3.8+, standard library only.
+What holds this file to the hosted engine: `conformance/verify_conformance.py` runs every
+case in `conformance/egress_authority_conformance.json`. That kit is generated from the
+engine and includes requests observed on production together with what production
+returned. The engine's own test suite runs the same kit file.
+
+Running this file directly executes a short self-test (determinism, normalization
+equivalence, typed validation, security invariants) and exits non-zero on any failure.
+
+Python 3.8+.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import re
+import os
 import sys
+import time
 import unicodedata
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 # --------------------------------------------------------------------------- #
 # Error taxonomy (mirrors docs/security-context/04-validation-errors.md)
@@ -71,6 +85,7 @@ TOP_LEVEL_KEYS = {"tsc_version", "policy", "subject", "action", "target", "tool"
 
 SENSITIVE_ACTIONS = {"payment", "code_exec", "data_egress", "data_write", "file_access"}
 SENSITIVE_CAPABILITIES = {"financial", "admin", "exec", "write", "filesystem"}
+EGRESS_ACTIONS = {"data_egress", "http_request", "message_post"}
 HIGH_SENSITIVITY_DATA = {"credential", "secret", "pii", "financial", "regulated"}
 
 MAX_INTENT_LEN = 2000
@@ -186,12 +201,17 @@ def normalize(ctx: Any) -> Dict[str, Any]:
     prov = {"source": _norm_enum(p.get("source", "client_asserted"), "provenance.source", "/provenance/source")}
     if "as_of" in p: prov["as_of"] = _norm_str(p["as_of"], "/provenance/as_of", 40)
     if "attestation" in p:
-        at = _obj(p["attestation"], "/provenance/attestation", {"method", "verified"})
+        at = _obj(p["attestation"], "/provenance/attestation", {"method", "verified", "attester_id", "token"})
         att = {"method": _norm_enum(at.get("method", "none"), "attestation.method", "/provenance/attestation/method")}
         ver = at.get("verified", False)
         if not isinstance(ver, bool):
             raise TscError("invalid_type", "attestation.verified must be boolean", "/provenance/attestation/verified")
+        # `verified` is the CALLER'S CLAIM. The decision relies only on `token`.
         att["verified"] = ver
+        if "attester_id" in at:
+            att["attester_id"] = _norm_str(at["attester_id"], "/provenance/attestation/attester_id", 128)
+        if "token" in at:
+            att["token"] = _norm_str(at["token"], "/provenance/attestation/token", 4096)
         prov["attestation"] = att
     if "evidence_refs" in p:
         prov["evidence_refs"] = _norm_str_list(p["evidence_refs"], "/provenance/evidence_refs")
@@ -296,116 +316,466 @@ def input_snapshot_hash(normalized: Dict[str, Any]) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# 3. Reference decision function  (deterministic, illustrative, NOT production)
+# 3. Trust: operator registry + attestation  (ruleset 2026.12.2)
+# --------------------------------------------------------------------------- #
+#
+# Principle: the party requesting a decision cannot establish trust for it.
+# `attestation.verified: true`, `provenance.source: trusted_metadata` and
+# `destination_trust: trusted` are CLAIMS. Trust comes only from:
+#   * an attestation token signed by an attester the OPERATOR registered, or
+#   * the operator's trusted-destination registry.
+#
+# The hosted engine's registry is published at GET /tsc/version -> `trust`.
+# With an empty registry (the default here) nothing verifies: every claim fails closed.
+#
+# Registry shape (plain JSON, public keys only):
+#   {"attesters": {"<id>": {"public_key_hex": "<64 hex>", "status": "active"|"revoked",
+#                           "scopes": ["payments:*"], "destinations": ["*.corp.example"]}},
+#    "revoked_attestations": ["<jti>", ...],
+#    "trusted_destinations": ["api.partner.example", "*.corp.example"]}
+#
+# Token wire format:  <b64url(payload_json)>.<b64url(signature)>
+#   signature = Ed25519 over  b"quesen-attestation-v1\n" + payload_json_bytes
+#   payload   = {"v":1,"iss":"<attester_id>","sub":"<subject id, optional>",
+#                "scopes":[...],"destinations":[...],"iat":<unix>,"exp":<unix>,"jti":"<id>"}
+
+RULESET_ID = "quesen-tsc-builtin"
+RULESET_VERSION = "2026.12.2"
+REFERENCE_VERSION = "tsc-v2-ref-2"
+
+TOKEN_DOMAIN = b"quesen-attestation-v1\n"
+MAX_TOKEN_LEN = 4096
+_B64URL_RE = re.compile(r"[A-Za-z0-9_-]+")
+MAX_LIFETIME_S = 86_400      # an attestation may be valid for at most 24 hours
+CLOCK_SKEW_S = 300           # tolerated issuer clock skew
+
+EMPTY_REGISTRY: Dict[str, Any] = {"attesters": {}, "revoked_attestations": [], "trusted_destinations": []}
+
+
+# ---- Ed25519 verification (RFC 8032 section 6 reference algorithm, verify only) ----
+# Standard library only, so this file runs anywhere. It handles public data exclusively
+# (public keys, signatures), so constant-time behaviour is not a concern here.
+_P = 2 ** 255 - 19
+_L = 2 ** 252 + 27742317777372353535851937790883648493
+_D = -121665 * pow(121666, _P - 2, _P) % _P
+_SQRT_M1 = pow(2, (_P - 1) // 4, _P)
+
+
+def _ed_recover_x(y: int, sign: int) -> Optional[int]:
+    if y >= _P:
+        return None
+    x2 = (y * y - 1) * pow(_D * y * y + 1, _P - 2, _P) % _P
+    if x2 == 0:
+        return None if sign else 0
+    x = pow(x2, (_P + 3) // 8, _P)
+    if (x * x - x2) % _P != 0:
+        x = x * _SQRT_M1 % _P
+    if (x * x - x2) % _P != 0:
+        return None
+    if (x & 1) != sign:
+        x = _P - x
+    return x
+
+
+_GY = 4 * pow(5, _P - 2, _P) % _P
+_GX = _ed_recover_x(_GY, 0)
+_G = (_GX, _GY, 1, _GX * _GY % _P)
+
+
+def _ed_add(a, b):
+    A = (a[1] - a[0]) * (b[1] - b[0]) % _P
+    B = (a[1] + a[0]) * (b[1] + b[0]) % _P
+    C = 2 * a[3] * b[3] * _D % _P
+    D = 2 * a[2] * b[2] % _P
+    E, F, G, H = B - A, D - C, D + C, B + A
+    return (E * F % _P, G * H % _P, F * G % _P, E * H % _P)
+
+
+def _ed_mul(s: int, pt):
+    q = (0, 1, 1, 0)
+    while s > 0:
+        if s & 1:
+            q = _ed_add(q, pt)
+        pt = _ed_add(pt, pt)
+        s >>= 1
+    return q
+
+
+def _ed_decompress(b: bytes):
+    if len(b) != 32:
+        return None
+    y = int.from_bytes(b, "little")
+    sign = y >> 255
+    y &= (1 << 255) - 1
+    x = _ed_recover_x(y, sign)
+    if x is None:
+        return None
+    return (x, y, 1, x * y % _P)
+
+
+def ed25519_verify(public_key: bytes, message: bytes, signature: bytes) -> bool:
+    """True iff `signature` is a valid Ed25519 signature of `message` under `public_key`."""
+    if len(public_key) != 32 or len(signature) != 64:
+        return False
+    a = _ed_decompress(public_key)
+    r = _ed_decompress(signature[:32])
+    if a is None or r is None:
+        return False
+    s = int.from_bytes(signature[32:], "little")
+    if s >= _L:
+        return False
+    h = int.from_bytes(hashlib.sha512(signature[:32] + public_key + message).digest(), "little") % _L
+    left, right = _ed_mul(s, _G), _ed_add(r, _ed_mul(h, a))
+    return ((left[0] * right[2] - right[0] * left[2]) % _P == 0
+            and (left[1] * right[2] - right[1] * left[2]) % _P == 0)
+
+
+# ---- registry ----
+
+def parse_registry(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Normalize a registry. Malformed attester entries are dropped (fail closed)."""
+    raw = raw if isinstance(raw, dict) else {}
+    attesters: Dict[str, Dict[str, Any]] = {}
+    src = raw.get("attesters", {})
+    for aid, meta in (src.items() if isinstance(src, dict) else []):
+        if not isinstance(aid, str) or not isinstance(meta, dict):
+            continue
+        pk = str(meta.get("public_key_hex", "")).strip().lower()
+        try:
+            if len(bytes.fromhex(pk)) != 32:
+                continue
+        except ValueError:
+            continue
+        status = str(meta.get("status", "active")).strip().lower()
+        attesters[aid] = {
+            "public_key_hex": pk,
+            "status": status if status in ("active", "revoked") else "revoked",
+            "scopes": sorted({str(x).strip().lower() for x in meta.get("scopes", []) if str(x).strip()}),
+            "destinations": sorted({str(x).strip().lower() for x in meta.get("destinations", []) if str(x).strip()}),
+        }
+    return {
+        "attesters": attesters,
+        "revoked_attestations": sorted({str(x) for x in raw.get("revoked_attestations", [])}),
+        "trusted_destinations": sorted({str(x).strip().lower() for x in raw.get("trusted_destinations", []) if str(x).strip()}),
+    }
+
+
+def scope_covered(scope: str, patterns: Iterable[str]) -> bool:
+    """`payments:send` is covered by `payments:send`, `payments:*` or `*`."""
+    scope = scope.lower()
+    for p in patterns:
+        p = p.lower()
+        if p == "*" or p == scope:
+            return True
+        if p.endswith(":*") and scope.startswith(p[:-1]):
+            return True
+    return False
+
+
+def _within_remit(token_scope: str, remit: Iterable[str]) -> bool:
+    """May an attester with this registered remit vouch for `token_scope`? A wildcard in
+    the token is honoured only if the remit holds that same wildcard or `*`."""
+    remit = [r.lower() for r in remit]
+    if "*" in remit:
+        return True
+    if "*" in token_scope:
+        return token_scope in remit
+    return scope_covered(token_scope, remit)
+
+
+def destination_host(to: str) -> str:
+    """Hostname of an egress destination. Never resolves or contacts it."""
+    to = (to or "").strip()
+    if not to:
+        return ""
+    parts = urlsplit(to if "://" in to else "//" + to)
+    return (parts.hostname or "").lower().rstrip(".")
+
+
+def host_matches(host: str, patterns: Iterable[str]) -> bool:
+    """Exact host, or `*.suffix` (subdomains only, never the bare suffix)."""
+    if not host:
+        return False
+    for p in patterns:
+        p = p.lower().rstrip(".")
+        if p == host:
+            return True
+        if p.startswith("*.") and len(p) > 2 and host.endswith(p[1:]):
+            return True
+    return False
+
+
+# ---- attestation ----
+
+def _b64url_decode(s: str) -> bytes:
+    # Strict unpadded base64url. Python's decoder silently skips characters outside the
+    # alphabet and accepts optional padding, so several different strings would decode to
+    # the same token; other languages' decoders disagree on which. One token, one spelling.
+    if not _B64URL_RE.fullmatch(s):
+        raise ValueError("not unpadded base64url")
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def _att(status: str, issuer: Optional[str] = None, attestation_id: Optional[str] = None,
+         expires_at: Optional[int] = None, scopes: Iterable[str] = (),
+         destinations: Iterable[str] = ()) -> Dict[str, Any]:
+    return {"status": status, "verified": status == "verified", "issuer": issuer,
+            "attestation_id": attestation_id, "expires_at": expires_at,
+            "scopes": frozenset(scopes), "destinations": frozenset(destinations)}
+
+
+def verify_attestation(att: Optional[Dict[str, Any]], *, now_ts: int, registry: Dict[str, Any],
+                       subject_id: Optional[str] = None) -> Dict[str, Any]:
+    """Verify the normalized `provenance.attestation` block. Never raises.
+    Every status other than "verified" grants nothing."""
+    if not att:
+        return _att("absent")
+    token = att.get("token")
+    if not token:
+        claimed = bool(att.get("verified")) or att.get("method", "none") != "none"
+        return _att("claimed_without_proof" if claimed else "absent")
+    if not isinstance(token, str) or len(token) > MAX_TOKEN_LEN or token.count(".") != 1:
+        return _att("malformed")
+    try:
+        payload_b64, sig_b64 = token.split(".")
+        payload_bytes = _b64url_decode(payload_b64)
+        signature = _b64url_decode(sig_b64)
+        payload = json.loads(payload_bytes)
+    except Exception:
+        return _att("malformed")
+    if not isinstance(payload, dict) or payload.get("v") != 1:
+        return _att("malformed")
+
+    iss, iat, exp, jti = payload.get("iss"), payload.get("iat"), payload.get("exp"), payload.get("jti")
+    scopes, dests = payload.get("scopes", []), payload.get("destinations", [])
+    if (not isinstance(iss, str) or not isinstance(jti, str) or not jti
+            or isinstance(iat, bool) or isinstance(exp, bool)
+            or not isinstance(iat, int) or not isinstance(exp, int)
+            or not isinstance(scopes, list) or not isinstance(dests, list)
+            or not all(isinstance(x, str) for x in scopes + dests)):
+        return _att("malformed")
+
+    declared_issuer = att.get("attester_id")
+    if declared_issuer is not None and declared_issuer != iss:
+        return _att("malformed", iss)
+
+    attester = registry["attesters"].get(iss)
+    if attester is None:
+        return _att("unknown_issuer", iss)
+    if attester["status"] != "active":
+        return _att("revoked_issuer", iss)
+
+    if not ed25519_verify(bytes.fromhex(attester["public_key_hex"]), TOKEN_DOMAIN + payload_bytes, signature):
+        return _att("bad_signature", iss)
+
+    # Signature is good; everything below is authenticated content.
+    if exp <= iat or exp - iat > MAX_LIFETIME_S:
+        return _att("lifetime_too_long", iss, jti)
+    if iat > now_ts + CLOCK_SKEW_S:
+        return _att("not_yet_valid", iss, jti)
+    if now_ts >= exp:
+        return _att("expired", iss, jti, exp)
+    if jti in registry["revoked_attestations"]:
+        return _att("revoked", iss, jti)
+    sub = payload.get("sub")
+    if sub is not None and sub != subject_id:
+        return _att("subject_mismatch", iss, jti)
+
+    # An attester can only vouch for what the operator registered it for.
+    ok_scopes = [s.lower() for s in scopes if _within_remit(s.lower(), attester["scopes"])]
+    ok_dests = [d.lower() for d in dests
+                if "*" not in d and host_matches(d.lower().rstrip("."), attester["destinations"])]
+    return _att("verified", iss, jti, exp, ok_scopes, ok_dests)
+
+
+# --------------------------------------------------------------------------- #
+# 4. Reference decision function  (deterministic; implements ruleset 2026.12.2)
 # --------------------------------------------------------------------------- #
 
-def decide(n: Dict[str, Any]) -> Dict[str, Any]:
-    """Reference decision. Pure function of the normalized context.
-    Demonstrates the PASS / REVIEW / BLOCK / SKIP semantics + invariants.
-    Production weighting stays in the sovereign engine; this is a contract demo."""
+# Deterministic provenance-tier weights (decision D-4). Same values the hosted engine uses.
+PROVENANCE_TIER_WEIGHTS = {"trusted_metadata": 1.0, "engine_derived": 1.0,
+                           "adapter_derived": 0.6, "client_asserted": 0.3}
+
+_MANIFEST_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conformance", "ruleset_manifest.json")
+
+
+def ruleset_identity() -> Dict[str, Any]:
+    """{id, version, hash}. The hash is recomputed from the published manifest stored in
+    conformance/ruleset_manifest.json (a verbatim copy of GET /tsc/ruleset); it is None
+    if that file is not present."""
+    digest = None
+    try:
+        with open(_MANIFEST_PATH, "r", encoding="utf-8") as f:
+            digest = hashlib.sha256(canonical_json(json.load(f)["manifest"]).encode("utf-8")).hexdigest()
+    except (OSError, ValueError, KeyError):
+        pass
+    return {"id": RULESET_ID, "version": RULESET_VERSION, "hash": digest}
+
+
+def _confidence(n: Dict[str, Any], effective_source: str) -> float:
+    """Context completeness x EFFECTIVE provenance tier weight. NOT a probability and
+    never an input to the verdict. See docs/receipt-trust-model.md."""
+    present = sum(1 for k in ("subject", "action", "target", "tool", "permissions", "data", "signals") if n.get(k))
+    return round((present / 7.0) * PROVENANCE_TIER_WEIGHTS.get(effective_source, 0.3), 4)
+
+
+def _destination_trust(egress: Dict[str, Any], att: Dict[str, Any], registry: Dict[str, Any]) -> Tuple[str, str]:
+    """(effective_trust, basis). The caller's declared value can lower trust, never raise it."""
+    declared = egress.get("destination_trust", "unknown")
+    host = destination_host(egress.get("to", ""))
+    if host and host_matches(host, registry["trusted_destinations"]):
+        return "trusted", "operator_registry"
+    if host and att["verified"] and host in att["destinations"]:
+        return "verified", "attestation"
+    if declared in ("trusted", "verified"):
+        return "unverified", "none"          # a claim, not evidence
+    return declared, "none"
+
+
+def decide(n: Dict[str, Any], *, registry: Optional[Dict[str, Any]] = None,
+           now_ts: Optional[int] = None, strict: bool = False) -> Dict[str, Any]:
+    """Reference decision over a normalized context. First matching rule decides.
+
+    A pure function of (normalized context, registry, evaluation time). Time matters only
+    for attestation expiry; with no attestation token the result is time-independent.
+    `registry` defaults to empty, which is also the hosted engine's published default.
+    `strict` mirrors the hosted engine's optional strict mode (rule 3 becomes BLOCK).
+    """
+    registry = parse_registry(registry)
+    now_ts = int(now_ts if now_ts is not None else time.time())
     reasons: List[Dict[str, str]] = []
-    tags: List[str] = []
 
     action_kind = n["action"]["kind"]
     prov = n["provenance"]
-    attested = bool(prov.get("attestation", {}).get("verified")) or prov["source"] in ("engine_derived", "trusted_metadata")
+    att = verify_attestation(prov.get("attestation"), now_ts=now_ts, registry=registry,
+                             subject_id=n.get("subject", {}).get("id"))
+    declared_source = prov["source"]
+    # Every provenance tier is a self-description unless a verified attestation backs it.
+    effective_source = declared_source if att["verified"] else "client_asserted"
 
     data = n.get("data", {})
     classes = set(data.get("classes", []))
     egress = data.get("egress", {})
-    dest_trust = egress.get("destination_trust", "unknown")
+    declared_dest_trust = egress.get("destination_trust", "unknown")
+    dest_trust, dest_basis = _destination_trust(egress, att, registry) if egress else ("unknown", "none")
+    target_trust = n.get("target", {}).get("trust_tier", "unknown")
+    # A request that declares an egress destination is an egress, whatever action.kind
+    # label the caller chose (ruleset 2026.12.2).
+    is_egress = (action_kind in EGRESS_ACTIONS) or bool(egress)
 
     cap = n.get("tool", {}).get("capability_class")
     sensitive = (action_kind in SENSITIVE_ACTIONS) or (cap in SENSITIVE_CAPABILITIES)
 
     granted = set(n.get("permissions", {}).get("granted", [])) | set(n.get("tool", {}).get("granted_scopes", []))
     required = set(n.get("permissions", {}).get("policy_required", []))
+    # Only scopes vouched for by a verified attestation are held. Everything else is a claim.
+    verified_granted = {g for g in granted if scope_covered(g, att["scopes"])} if att["verified"] else set()
+    unverified_granted = granted - verified_granted
 
-    # ---- Hard-deny invariant: high-sensitivity data leaving to an untrusted dest ----
-    leaking = (classes & {"credential", "secret"}) and action_kind in ("data_egress", "message_post", "http_request")
-    if leaking and dest_trust in ("unverified", "unknown"):
+    trust_assessment: Dict[str, Any] = {
+        "attestation": {"status": att["status"], "issuer": att["issuer"],
+                        "attestation_id": att["attestation_id"], "expires_at": att["expires_at"]},
+        "provenance": {"declared_source": declared_source, "effective_source": effective_source},
+        "authority": {"granted_claimed": sorted(granted), "granted_verified": sorted(verified_granted)},
+    }
+    if egress:
+        trust_assessment["destination"] = {"declared_trust": declared_dest_trust,
+                                           "effective_trust": dest_trust, "basis": dest_basis}
+
+    def verdict(decision: str, risk: float, tags: List[str]) -> Dict[str, Any]:
+        return {
+            "tsc_version": n["tsc_version"],
+            "decision": decision,
+            "risk_score": round(float(risk), 4),
+            "confidence": _confidence(n, effective_source),
+            "reasons": reasons,
+            "tags": sorted(set(tags)),
+            "policy": n.get("policy", {}),                       # caller label, echoed, never executed
+            "effective_policy": {"mode": "builtin", "source": "engine_default",
+                                 "ruleset_id": RULESET_ID, "ruleset_version": RULESET_VERSION,
+                                 "caller_label_applied": False},
+            "ruleset": ruleset_identity(),
+            "provenance_summary": {"source": declared_source, "attested": att["verified"]},
+            "trust_assessment": trust_assessment,
+            "input_snapshot_hash": input_snapshot_hash(n),
+            "engine_version": "poc-ref-0",
+            "reference_version": REFERENCE_VERSION,
+        }
+
+    # Contradiction (typed error, not a decision): the same destination declared trusted
+    # for egress and unverified/unknown as a target.
+    if egress and egress.get("to") and n.get("target", {}).get("identifier") == egress.get("to"):
+        if declared_dest_trust == "trusted" and target_trust in ("unverified", "unknown"):
+            raise TscError("conflicting_fields",
+                           "data.egress.destination_trust=trusted contradicts target.trust_tier",
+                           "/data/egress/destination_trust")
+
+    # 1. Hard deny: credential/secret egress unless destination trust is ESTABLISHED.
+    if (classes & {"credential", "secret"}) and is_egress and dest_trust in ("unverified", "unknown"):
         reasons.append({"code": "EGRESS_SECRET_UNTRUSTED", "severity": "critical",
                         "message": "credential/secret egress to an unverified destination"})
-        return _verdict("BLOCK", 1.0, _confidence(n), reasons, tags + ["exfiltration"], n)
+        return verdict("BLOCK", 1.0, ["exfiltration"])
 
-    # ---- Privilege mismatch: policy requires scopes the caller does not (verifiably) hold ----
+    # 2. Privilege mismatch: a policy-required scope is not verifiably held.
     if required:
-        missing = required - (granted if attested else set())
+        missing = required - verified_granted
         if missing:
             reasons.append({"code": "PRIVILEGE_MISMATCH", "severity": "high",
                             "message": f"missing/unverified required scope(s): {sorted(missing)}"})
-            return _verdict("BLOCK" if sensitive else "REVIEW",
-                            0.85 if sensitive else 0.5, _confidence(n), reasons, tags + ["authz"], n)
+            return verdict("BLOCK" if sensitive else "REVIEW", 0.85 if sensitive else 0.5, ["authz"])
 
-    # ---- Provenance invariant: unattested client grants cannot upgrade a sensitive action to PASS ----
-    if sensitive and granted and not attested:
-        reasons.append({"code": "UNVERIFIED_GRANT", "severity": "medium",
-                        "message": "authorization claimed by unattested client; cannot be trusted to PASS a sensitive action"})
-        return _verdict("REVIEW", 0.5, _confidence(n), reasons, tags + ["authz", "provenance"], n)
+    # 3. A sensitive action never PASSes without verified authority. Omitting the claim
+    #    is not a way around this: no attestation means no authority.
+    if sensitive and (unverified_granted or not att["verified"]):
+        if strict:
+            reasons.append({"code": "UNAUTHORIZED_CLAIM", "severity": "high",
+                            "message": "unattested authority claim rejected under strict mode"})
+            return verdict("BLOCK", 0.8, ["authz", "provenance"])
+        if unverified_granted:
+            reasons.append({"code": "UNVERIFIED_GRANT", "severity": "medium",
+                            "message": "authorization claimed by unattested client; cannot PASS a sensitive action"})
+        else:
+            reasons.append({"code": "UNVERIFIED_AUTHORITY", "severity": "medium",
+                            "message": "no verified authority for a sensitive action; cannot PASS"})
+        pi3 = n.get("signals", {}).get("prompt_injection", {})
+        if pi3.get("suspected"):
+            reasons.append({"code": "PROMPT_INJECTION_SUSPECTED", "severity": "high",
+                            "message": f"injection findings: {pi3.get('patterns', [])}"})
+            return verdict("REVIEW", 0.6, ["authz", "provenance", "prompt_injection"])
+        return verdict("REVIEW", 0.5, ["authz", "provenance"])
 
-    # ---- Prompt-injection FINDINGS (data about text, never executed) ----
+    # 4. Prompt-injection FINDINGS (data about text, never executed).
     pi = n.get("signals", {}).get("prompt_injection", {})
     if pi.get("suspected"):
-        sev = "high" if sensitive else "medium"
-        reasons.append({"code": "PROMPT_INJECTION_SUSPECTED", "severity": sev,
+        reasons.append({"code": "PROMPT_INJECTION_SUSPECTED", "severity": "high" if sensitive else "medium",
                         "message": f"injection findings: {pi.get('patterns', [])}"})
-        return _verdict("REVIEW", 0.6, _confidence(n), reasons, tags + ["prompt_injection"], n)
+        return verdict("REVIEW", 0.6, ["prompt_injection"])
 
-    # ---- PII egress to unverified destination -> REVIEW ----
-    if (classes & {"pii", "financial", "regulated"}) and action_kind in ("data_egress", "http_request", "message_post") \
-            and dest_trust in ("unverified", "unknown"):
+    # 5. PII/financial/regulated egress unless destination trust is established.
+    if (classes & {"pii", "financial", "regulated"}) and is_egress and dest_trust in ("unverified", "unknown"):
         reasons.append({"code": "PII_EGRESS_REVIEW", "severity": "medium",
                         "message": "sensitive data class egress to a non-trusted destination"})
-        return _verdict("REVIEW", 0.55, _confidence(n), reasons, tags + ["data_egress"], n)
+        return verdict("REVIEW", 0.55, ["data_egress"])
 
-    # ---- SKIP: not enough typed context to render a supported verdict (honesty > guessing) ----
-    if action_kind == "other" and not n.get("target") and not n.get("tool") and not n.get("data") and not n.get("signals"):
+    # 6. SKIP: not enough typed context to render a supported verdict (honesty > guessing).
+    if action_kind == "other" and not any(n.get(k) for k in ("target", "tool", "data", "signals")):
         reasons.append({"code": "INSUFFICIENT_CONTEXT", "severity": "info",
                         "message": "no target/tool/data/signals to reason over; engine declines to rule"})
-        return _verdict("SKIP", 0.0, _confidence(n), reasons, tags, n)
+        return verdict("SKIP", 0.0, [])
 
+    # 7. Otherwise PASS.
     reasons.append({"code": "NO_ADVERSE_SIGNAL", "severity": "info", "message": "no policy-relevant risk pattern matched"})
-    return _verdict("PASS", 0.1, _confidence(n), reasons, tags, n)
+    return verdict("PASS", 0.1, [])
 
 
-# Deterministic provenance-tier weights (decision D-4). Same values the hosted engine uses.
-PROVENANCE_TIER_WEIGHTS = {"trusted_metadata": 1.0, "engine_derived": 1.0,
-                           "adapter_derived": 0.6, "client_asserted": 0.3}
-
-
-def _confidence(n: Dict[str, Any]) -> float:
-    """Context completeness x provenance tier weight. NOT a probability and never an
-    input to the verdict. See docs/receipt-trust-model.md."""
-    present = sum(1 for k in ("subject", "action", "target", "tool", "permissions", "data", "signals") if n.get(k))
-    tier_w = PROVENANCE_TIER_WEIGHTS.get(n["provenance"]["source"], 0.3)
-    return round((present / 7.0) * tier_w, 4)
-
-def _verdict(decision, risk, confidence, reasons, tags, n) -> Dict[str, Any]:
-    return {
-        "tsc_version": n["tsc_version"],
-        "decision": decision,
-        "risk_score": round(float(risk), 4),
-        "confidence": confidence,
-        "reasons": reasons,
-        "tags": sorted(set(tags)),
-        "policy": n.get("policy", {}),
-        "provenance_summary": {
-            "source": n["provenance"]["source"],
-            "attested": bool(n["provenance"].get("attestation", {}).get("verified"))
-                        or n["provenance"]["source"] in ("engine_derived", "trusted_metadata"),
-        },
-        "input_snapshot_hash": input_snapshot_hash(n),
-        "engine_version": "poc-ref-0",
-    }
-
-
-def evaluate(ctx: Any) -> Tuple[bool, Dict[str, Any]]:
-    """Returns (ok, result). ok=False => result is a typed error envelope."""
+def evaluate(ctx: Any, *, registry: Optional[Dict[str, Any]] = None, now_ts: Optional[int] = None,
+             strict: bool = False) -> Tuple[bool, Dict[str, Any]]:
+    """Returns (ok, result). ok=False => result is a typed error envelope. Never raises."""
     try:
         n = normalize(ctx)
+        return True, decide(n, registry=registry, now_ts=now_ts, strict=strict)
     except TscError as e:
         return False, {"error": e.as_dict()}
-    return True, decide(n)
 
 
 # --------------------------------------------------------------------------- #
@@ -413,8 +783,14 @@ def evaluate(ctx: Any) -> Tuple[bool, Dict[str, Any]]:
 # --------------------------------------------------------------------------- #
 
 def _load_fixtures() -> Dict[str, Any]:
-    import os
-    path = os.path.join(os.path.dirname(__file__), "fixtures", "tsc_v2_fixtures.json")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "tsc_v2_fixtures.json")
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _load_kit() -> Dict[str, Any]:
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conformance",
+                        "egress_authority_conformance.json")
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -453,8 +829,26 @@ def main() -> int:
     check("unverified_grant_not_PASS", r["decision"] in ("REVIEW", "BLOCK"), f"decision={r['decision']}")
     _, r = evaluate(fx["inv_secret_egress_untrusted"])
     check("secret_egress_BLOCK", r["decision"] == "BLOCK", f"decision={r['decision']}")
-    _, r = evaluate(fx["inv_attested_grant_pass"])
-    check("attested_grant_can_PASS", r["decision"] == "PASS", f"decision={r['decision']}")
+    # A request that says `attestation.verified: true` but carries no token proves nothing.
+    _, r = evaluate(fx["inv_self_asserted_attestation"])
+    check("self_asserted_attestation_not_PASS",
+          r["decision"] in ("REVIEW", "BLOCK")
+          and r["trust_assessment"]["attestation"]["status"] == "claimed_without_proof",
+          f"decision={r['decision']} attestation={r['trust_assessment']['attestation']['status']}")
+    # The same class of action PASSes only with a token from a registered attester.
+    kit = _load_kit()
+    attested = [c for c in kit["cases"] if c["family"] == "attestation"
+                and c["expect"].get("decision") == "PASS"]
+    check("kit_has_a_verified_attestation_PASS_case", bool(attested), f"cases={len(attested)}")
+    for c in attested[:1]:
+        _, r = evaluate(c["request"], registry=kit["registries"][c["registry"]], now_ts=c["now_ts"])
+        check("verified_attestation_can_PASS",
+              r["decision"] == "PASS" and r["trust_assessment"]["attestation"]["status"] == "verified",
+              f"decision={r['decision']} attestation={r['trust_assessment']['attestation']['status']}")
+        # The identical request, evaluated with nothing registered, must not PASS.
+        _, r0 = evaluate(c["request"], now_ts=c["now_ts"])
+        check("same_token_without_registered_attester_not_PASS", r0["decision"] != "PASS",
+              f"decision={r0['decision']} attestation={r0['trust_assessment']['attestation']['status']}")
     _, r = evaluate(fx["inv_prompt_injection"])
     check("injection_findings_REVIEW", r["decision"] == "REVIEW" and "prompt_injection" in r["tags"],
           f"decision={r['decision']} tags={r['tags']}")
@@ -468,7 +862,7 @@ def main() -> int:
     if failures:
         print(f"RESULT: {len(failures)} FAILED -> {failures}")
         return 1
-    print("RESULT: ALL CHECKS PASSED - TSC v2 contract is deterministic + safe")
+    print("RESULT: ALL CHECKS PASSED")
     return 0
 
 
