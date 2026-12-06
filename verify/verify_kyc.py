@@ -20,7 +20,7 @@ WHAT THIS DOES NOT PROVE (stated honestly):
     authorization decision.
   * Receipts are contract-level (reference engine `poc-ref-0`), not the
     production ruleset commit_sha, and are NOT cryptographically signed
-    (issuer binding is out of the current TSC receipt model). See verify/README.md.
+    (only receipts from the hosted engine carry an Ed25519 signature). See verify/README.md.
 
 USAGE
   python3 verify/verify_kyc.py            # offline verification

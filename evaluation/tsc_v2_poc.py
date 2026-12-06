@@ -368,9 +368,17 @@ def decide(n: Dict[str, Any]) -> Dict[str, Any]:
     return _verdict("PASS", 0.1, _confidence(n), reasons, tags, n)
 
 
+# Deterministic provenance-tier weights (decision D-4). Same values the hosted engine uses.
+PROVENANCE_TIER_WEIGHTS = {"trusted_metadata": 1.0, "engine_derived": 1.0,
+                           "adapter_derived": 0.6, "client_asserted": 0.3}
+
+
 def _confidence(n: Dict[str, Any]) -> float:
+    """Context completeness x provenance tier weight. NOT a probability and never an
+    input to the verdict. See docs/receipt-trust-model.md."""
     present = sum(1 for k in ("subject", "action", "target", "tool", "permissions", "data", "signals") if n.get(k))
-    return round(present / 7.0, 4)
+    tier_w = PROVENANCE_TIER_WEIGHTS.get(n["provenance"]["source"], 0.3)
+    return round((present / 7.0) * tier_w, 4)
 
 def _verdict(decision, risk, confidence, reasons, tags, n) -> Dict[str, Any]:
     return {

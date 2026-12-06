@@ -10,7 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Receipt-signing documentation reconciled against live production (2026-12-06).**
+  Production `/tsc/validate` receipts are Ed25519-signed; the statements in
+  `verify/README.md`, `docs/architecture-gap-closers.md`, `README.md` and two verifier
+  scripts that said receipts were not issuer-signed (or that engine signing was future
+  work) were stale and are corrected. The docs now also state what the signature does
+  **not** cover.
+- **Reference evaluator confidence now matches the hosted engine.** `evaluation/tsc_v2_poc.py`
+  computed confidence without the provenance tier weight, so it disagreed with live
+  responses. No published fixture or verifier depended on the old value.
+
 ### Added
+- [`verify/verify_live_signing.py`](verify/verify_live_signing.py) — independent live check of
+  a production receipt signature (tamper, wrong-key, determinism, field-coverage tests).
+- [`docs/receipt-trust-model.md`](docs/receipt-trust-model.md) — what a receipt proves and
+  does not prove, the confidence definition, and how policy is resolved.
 - **Offline egress/authority conformance kit** ([`evaluation/conformance/`](evaluation/conformance/))
   — makes the decision subset security integrators gate on independently
   *verdict*-replayable with **zero network**. `verify_conformance.py` (stdlib-only,

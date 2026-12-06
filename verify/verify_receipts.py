@@ -138,8 +138,8 @@ def main() -> int:
         print(f"RESULT: {len(failures)} MISMATCH -> {failures}")
         return 1
     print("RESULT: every published vector reproduced independently (hash + decision + reasons).")
-    print("Boundary: production ruleset commit_sha is NOT publicly resolvable; receipts are")
-    print("          NOT cryptographically issuer-signed. See verify/README.md.")
+    print("Boundary: production ruleset commit_sha is NOT publicly resolvable. Production receipts")
+    print("          are Ed25519-signed over 4 fields only (see verify/verify_live_signing.py and verify/README.md).")
     return 0
 
 

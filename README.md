@@ -176,8 +176,9 @@ All six UCP #724 vectors show a byte-for-byte three-way match between the
 published fixture, the public reference, and the live engine
 ([`verify/README.md`](verify/README.md), [`verify/three_way_match.json`](verify/three_way_match.json)).
 That doc also states honestly where independent verification stops today (the
-production ruleset `commit_sha` is not publicly resolvable; receipts are not yet
-cryptographically issuer-signed).
+production ruleset `commit_sha` is not publicly resolvable; the Ed25519 signature covers
+four receipt fields, not the whole response — see
+[`docs/receipt-trust-model.md`](docs/receipt-trust-model.md)).
 
 The **egress/authority decision subset** — the part security integrators gate on —
 is now independently *verdict*-replayable offline too, with **zero network**:
