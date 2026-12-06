@@ -37,7 +37,7 @@ on `input_snapshot_hash` and agree on `decision` — a full three-way match.
 
 ### ⛔ NOT independently verifiable today (stated plainly)
 
-1. **Exact production ruleset `commit_sha` (`0095b618…`) is not publicly resolvable.**
+1. **The exact production ruleset `commit_sha` is not publicly resolvable.**
    That commit references Quesen's *sovereign, non-public* engine repository by
    design. What this repo provides instead is a **contract-level** reference
    that reproduces the same `decision` / `reasons` / `input_snapshot_hash` for
@@ -46,26 +46,42 @@ on `input_snapshot_hash` and agree on `decision` — a full three-way match.
    revision label** that binds a receipt to a specific private engine build —
    not as a publicly checkoutable artifact.
 
-2. **Receipts are not cryptographically issuer-signed.** The `/tsc/validate`
-   receipt carries a `request_id` and echoes `engine_version` + `commit_sha`,
-   but there is no signature binding it to an identified issuer. Issuer binding
-   is therefore **currently outside the TSC receipt model**. (Note: the Agent
-   Settlement Protocol *settlement* receipts are HMAC-signed — `kid: asp1`,
-   `HMAC-SHA256` — but that discipline is not yet applied to the risk-decision
-   receipt.)
+2. **Issuer signing covers four fields, not the whole receipt.** Production
+   `/tsc/validate` receipts **are** Ed25519-signed (verified against live
+   production on 2026-12-06 — run [`verify_live_signing.py`](./verify_live_signing.py)
+   yourself). The signed preimage is exactly
+   `{decision, input_snapshot_hash, commit_sha, reasons}`. These response fields
+   are **not** covered by the signature and can be altered without invalidating
+   it: `risk_score`, `confidence`, `engine_version`, `policy`,
+   `provenance_summary`, `tags`, `tsc_version`, `request_id`, `latency_ms`,
+   `key_id`, `signature_alg`. Treat only the four signed fields as
+   issuer-authenticated.
+
+3. **The public key is distributed by the same host that signs.** The key is
+   served from `GET /tsc/version`. That proves a receipt was issued by whoever
+   controls that endpoint; pin the key out-of-band if you need protection
+   against a compromised or impersonated host. There is no published key
+   rotation or revocation procedure yet.
+
+4. **A valid signature authenticates the verdict, not the input's truth.**
+   The engine decides over the typed context it is given. Fields such as
+   `data.egress.destination_trust`, `provenance.source` and
+   `provenance.attestation.verified` are supplied by the caller or its adapter;
+   the engine does not independently establish them.
 
 ### What would close the remaining gap (roadmap, not a claim)
 
-To make the *exact historical ruleset* and *issuer* independently verifiable
-without trusting the host, a future receipt could add: a published, immutable
-ruleset artifact (or hash) resolvable to each `commit_sha`; and a detached
-signature over `(input_snapshot_hash, commit_sha, engine_version, request_id)`
-under a published issuer key. Until then, the boundary above is the accurate
-description — documented here rather than overclaimed.
+A versioned receipt envelope whose signature also binds `risk_score`,
+`confidence`, `engine_version`, the effective policy/ruleset identity and
+`request_id`; a published, immutable ruleset manifest (or hash) resolvable to
+each `commit_sha`; and a documented key-rotation procedure with out-of-band key
+publication. Until those ship, the boundary above is the accurate description —
+documented here rather than overclaimed.
 
 ## Files
 
 - [`verify_receipts.py`](./verify_receipts.py) — runnable, offline, stdlib-only verifier (`--live` optional).
+- [`verify_live_signing.py`](./verify_live_signing.py) — checks a live production receipt's Ed25519 signature with an independent library, then tampers with every signed field, tries a wrong key, and lists the fields the signature does not cover.
 - [`three_way_match.json`](./three_way_match.json) — frozen evidence capture (published ≡ reference ≡ live).
 
 ## See also — egress/authority conformance (offline verdict replay)

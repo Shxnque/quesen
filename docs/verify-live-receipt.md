@@ -55,6 +55,31 @@ Change a single byte of `decision`, `reasons`, or `input_snapshot_hash` and the 
 fails — that is the property: **a Quesen receipt proves *what* the verdict was (recompute)
 and *who* issued it (signature), to a party that never has to trust the running service.**
 
+Or run the packaged check, which does all of the above plus tamper, wrong-key and
+determinism tests:
+
+```bash
+pip install requests cryptography
+python3 verify/verify_live_signing.py
+```
+
+## What the signature covers — and what it does not
+
+| Covered by the signature | Not covered (can change without breaking the signature) |
+| --- | --- |
+| `decision`, `input_snapshot_hash`, `commit_sha`, `reasons` | `risk_score`, `confidence`, `engine_version`, `policy`, `provenance_summary`, `tags`, `tsc_version`, `request_id`, `latency_ms`, `key_id`, `signature_alg` |
+
+Three further limits, stated plainly:
+
+- The public key comes from the same host that signs. Pin it out-of-band if you need
+  protection against an impersonated or compromised host.
+- `commit_sha` names a revision of the private engine. It is an opaque label, not a
+  publicly checkoutable artifact.
+- The signature authenticates the verdict for the input the engine was given. It does
+  not establish that the input was truthful.
+
+The full breakdown is in [`receipt-trust-model.md`](receipt-trust-model.md).
+
 ## Why this matters
 
 - **Authorization ≠ execution.** A receipt is proof of a *decision*, never proof an action

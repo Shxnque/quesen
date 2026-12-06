@@ -49,9 +49,9 @@ No signup, no key, no network. Drop it straight into CI:
 
 This kit reproduces the **contract-level** decision/reasons/hash for the egress/authority
 subset. It does **not** publish the production risk weighting/thresholds, does **not** make
-the production ruleset `commit_sha` publicly checkoutable, and receipts are **not** yet
-cryptographically issuer-signed. Closing those is the roadmap in `verify/README.md`, not a
-claim made here.
+the production ruleset `commit_sha` publicly checkoutable. Receipts produced by this offline
+reference are unsigned; receipts from the hosted engine are Ed25519-signed over four fields
+only (see `verify/README.md`).
 
 ## Files
 

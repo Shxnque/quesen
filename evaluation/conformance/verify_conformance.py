@@ -23,7 +23,7 @@ What it proves, from this public repo alone (no hosted engine, no signup, no key
 
 What it does NOT prove (stated honestly; identical boundary to verify/README.md):
   * It does not resolve the production ruleset commit_sha to a public checkout, and receipts
-    are not cryptographically issuer-signed. The reference reproduces the *contract-level*
+    are Ed25519 issuer-signed over four fields only (see verify/README.md). The reference reproduces the *contract-level*
     decision/reasons/hash for this subset, not the production risk weighting/thresholds.
 
 USAGE
@@ -93,8 +93,8 @@ def main() -> int:
         print(f"RESULT: {len(failures)} MISMATCH -> {failures}")
         return 1
     print("RESULT: every egress/authority case recomputed offline (decision + reasons + hash).")
-    print("Boundary: production ruleset commit_sha is not publicly checkoutable; receipts are")
-    print("          not issuer-signed. See verify/README.md.")
+    print("Boundary: production ruleset commit_sha is not publicly checkoutable. Production receipts")
+    print("          are Ed25519-signed over 4 fields only. See verify/README.md.")
     return 0
 
 
