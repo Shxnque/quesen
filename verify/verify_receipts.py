@@ -67,11 +67,21 @@ def verify_offline():
     for v in data["vectors"]:
         label = v["outcome"]
         pub = v["receipt"]
-        ok, res = poc.evaluate(v["request"])
+        ok, res = poc.evaluate(v["request"], registry=data.get("registry"),
+                               now_ts=data.get("evaluation", {}).get("now_ts"))
         if not ok:
             print(f"  FAIL  {label}: reference rejected the request -> {res.get('error')}")
             failures.append(label)
             continue
+        # The same request with nothing registered (the hosted engine's published default).
+        if "production_default" in v:
+            _, bare = poc.evaluate(v["request"], now_ts=data.get("evaluation", {}).get("now_ts"))
+            want = v["production_default"]
+            if (bare["decision"], [r["code"] for r in bare["reasons"]]) != (want["decision"], want["reasons"]) \
+                    or bare["input_snapshot_hash"] != pub["input_snapshot_hash"]:
+                print(f"  FAIL  {label}: production_default not reproduced -> {bare['decision']}")
+                failures.append(label + " (production_default)")
+                continue
         got_hash = res["input_snapshot_hash"]
         got_dec = res["decision"]
         got_reasons = [r["code"] for r in res["reasons"]]
@@ -83,6 +93,9 @@ def verify_offline():
         print(f"        hash     {got_hash[:24]}…  match={hash_ok}")
         print(f"        decision {got_dec:<7}  match={dec_ok}")
         print(f"        reasons  {got_reasons}  match={reason_ok}")
+        if "production_default" in v:
+            print(f"        with no attester registered: {v['production_default']['decision']} "
+                  f"{v['production_default']['reasons']}  reproduced=True")
         if flag == "FAIL":
             failures.append(label)
     return failures
@@ -109,10 +122,12 @@ def verify_live():
         label = v["outcome"]
         pub = v["receipt"]
         live = http_json("POST", "/tsc/validate", v["request"], hdr)
-        match = (
-            live["input_snapshot_hash"] == pub["input_snapshot_hash"]
-            and live["decision"] == pub["decision"]
-        )
+        # The hosted engine has no attesters registered, so it must return the
+        # `production_default` verdict (when the vector lists one), with the same hash.
+        want = v.get("production_default", pub)
+        match = (live["input_snapshot_hash"] == pub["input_snapshot_hash"]
+                 and live["decision"] == want["decision"]
+                 and [r["code"] for r in live["reasons"]] == want["reasons"])
         flag = "PASS" if match else "FAIL"
         print(f"  {flag}  {label}  live_hash={live['input_snapshot_hash'][:24]}… "
               f"decision={live['decision']} commit_sha={live.get('commit_sha','?')[:12]}…")
@@ -138,8 +153,8 @@ def main() -> int:
         print(f"RESULT: {len(failures)} MISMATCH -> {failures}")
         return 1
     print("RESULT: every published vector reproduced independently (hash + decision + reasons).")
-    print("Boundary: production ruleset commit_sha is NOT publicly resolvable. Production receipts")
-    print("          are Ed25519-signed over 4 fields only (see verify/verify_live_signing.py and verify/README.md).")
+    print("Boundary: the engine source behind commit_sha is private. Receipt signatures are checked")
+    print("          separately by verify/verify_receipt_envelope.py (see verify/README.md).")
     return 0
 
 

@@ -26,8 +26,8 @@ state columns.
 | **m8ven Verified** | 🟡 **Not yet verified.** Public index at https://m8ven.ai/verified lists Quesen + Senueren as *not verified*. Verification = submit the MCP → security/maintenance/reputation evaluation → verdict → badge. No public submit API found at guessed paths; operator submission via the m8ven site required. | Operator dashboard action. |
 | **ASI:One (Fetch.ai / ASI Alliance)** | 🟡 **Inference key live, listing pending.** `https://asi1.ai/developer` supports listing agents / MCP servers / tools via the developer dashboard. The held key is an **inference** key (verified: `POST https://api.asi1.ai/v1/chat/completions`, model `asi1-mini` → 200), not a publishing key — so agent/MCP listing is a dashboard action. Opportunity: the same key can power BEA's AI classifier (unblocks the prior HuggingFace credit-limit stall). | Operator dashboard action for listing. |
 | **OpenAI plugin manifest** | ✅ Prepared. [`.well-known/ai-plugin.json`](../.well-known/ai-plugin.json) points at `senueren.co.za`. | Auto-discovered by ChatGPT / OpenAI clients when hosted at the plugin URL. |
-| **LLM crawler summary** | ✅ Prepared. [`../llms.txt`](../llms.txt) at engine v1.10.0. | Auto-discovered by LLM crawlers. |
-| **Live MCP endpoint** | ✅ **Healthy · engine v1.10.0 · 5 tools live** at `https://api.senueren.co.za/mcp` | Verified via `initialize` / `tools/list` / `tools/call`. |
+| **LLM crawler summary** | ✅ Prepared. [`../llms.txt`](../llms.txt) at engine v1.11.0. | Auto-discovered by LLM crawlers. |
+| **Live MCP endpoint** | ✅ **Healthy · engine v1.11.0 · 5 tools live** at `https://api.senueren.co.za/mcp` | Verified via `initialize` / `tools/list` / `tools/call`. |
 
 ---
 
@@ -40,7 +40,7 @@ state columns.
 - **LLM crawlers** · [`../llms.txt`](../llms.txt).
 - **RapidAPI Hub** · [`../docs/publishing-rapidapi.md`](./publishing-rapidapi.md) (provider onboarding walk-through; the OpenAPI spec at `https://api.senueren.co.za/openapi.json` is the wire-contract source of truth).
 
-All six files are aligned with production (engine v1.10.0; five tools
+All six files are aligned with production (engine v1.11.0, except `server.json`, which records the last version published to the MCP registry, 1.10.2; five tools
 `quesen.validate`, `quesen.simulate`, `quesen.report`, `quesen.health`,
 `quesen.version`; hosted-HTTP transport as primary).
 
@@ -122,7 +122,7 @@ URL="https://server.smithery.ai/@shinque03/quesen/mcp?api_key=$SMITHERY_API_KEY"
 curl -sS -X POST "$URL" -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"probe","version":"1"}}}'
-# -> 200 with serverInfo {name:"quesen", version:"1.10.0"} and an mcp-session-id header
+# -> 200 with serverInfo {name:"quesen", version:"1.11.0"} and an mcp-session-id header
 ```
 
 > **STOPPING RULE (do not reopen without new evidence).**

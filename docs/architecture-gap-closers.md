@@ -53,11 +53,11 @@ when the engine signs, against a published engine public key. This upgrades the
 receipt from *recomputable* to *issuer-attributable* — the `signature_capability`
 the AGV crosswalk currently marks intentionally omitted. Engine-side signing is live in
 production (key id `tsc-ed25519-prod-1`, verified 2026-12-06 with
-[`verify/verify_live_signing.py`](../verify/verify_live_signing.py)). The signature covers
-`decision`, `input_snapshot_hash`, `commit_sha` and `reasons` only — see
-[`receipt-trust-model.md`](receipt-trust-model.md) for what is and is not bound. Note the SDK
-still reports an unsigned receipt as structurally sound, so callers who require issuer
-authenticity must check that a signature is present and valid.
+[`verify/verify_live_signing.py`](../verify/verify_live_signing.py)). The receipt envelope
+signs every field except `latency_ms` and `client_request_id` — see
+[`receipt-trust-model.md`](receipt-trust-model.md). A receipt with its signatures removed
+still parses, so callers who require issuer authenticity must reject receipts without a
+valid signature.
 
 **Why this beats a tamper-evident vendor log:** their audit is *their word, kept by
 them*; a Quesen receipt is checkable on the caller's side with no trust in Quesen.

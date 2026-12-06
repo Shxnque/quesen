@@ -22,7 +22,7 @@
 # Live endpoint:  https://api.senueren.co.za/mcp
 # Transport:      Streamable HTTP (JSON-RPC 2.0 over POST)
 # MCP spec:       https://spec.modelcontextprotocol.io/specification/2025-03-26/
-# Engine version: 1.10.0
+# Engine version: 1.11.0
 #
 # References:
 #   - https://smithery.ai/docs/build/deployments/http
@@ -49,8 +49,8 @@ description: |-
   exhausted the server negotiates over ASP/1.0 (HTTP 402 → signed quote → USDC
   on Base → signed receipt) instead of redirecting to a browser flow.
 
-version: 1.10.0
-engineVersion: 1.10.0
+version: 1.11.0
+engineVersion: 1.11.0
 author: Senueren Bureau
 homepage: https://senueren.co.za/quesen
 repository: https://github.com/Shxnque/quesen

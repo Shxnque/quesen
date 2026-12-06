@@ -1,8 +1,13 @@
 # Receipt trust model — what a Quesen receipt proves, and what it does not
 
-Everything on this page was checked against the live production engine
-(`engine_version` 1.10.0) on 2026-12-06. You can rerun the signing checks yourself with
-[`verify/verify_live_signing.py`](../verify/verify_live_signing.py).
+Checked against the live production engine (`engine_version` 1.11.0) on 2026-12-06.
+You can rerun every check on this page yourself:
+
+```bash
+python3 verify/verify_receipt_envelope.py          # offline, on a real production receipt
+python3 verify/verify_receipt_envelope.py --live   # fresh receipt from the hosted engine
+python3 evaluation/conformance/verify_conformance.py
+```
 
 ## Six separate properties
 
@@ -11,9 +16,9 @@ These are different guarantees. A receipt can have one without the others.
 | # | Property | Status today | How you check it |
 | --- | --- | --- | --- |
 | 1 | **Input integrity** — which input was evaluated | Verifiable offline | Recompute `input_snapshot_hash` from your request using the public canonicalisation ([`03-normalization.md`](security-context/03-normalization.md)) |
-| 2 | **Decision reproducibility** — the same input gives the same verdict | Verifiable for `decision` + `reasons` using the public reference evaluator; the hosted engine's source is private | [`evaluation/tsc_v2_poc.py`](../evaluation/tsc_v2_poc.py), [`verify/`](../verify/) |
-| 3 | **Issuer authenticity** — the verdict came from the Quesen engine | Verifiable for four fields: `decision`, `input_snapshot_hash`, `commit_sha`, `reasons` | Ed25519 signature against the key at `GET /tsc/version` |
-| 4 | **Policy / ruleset provenance** — which rules governed the verdict | Partial. `commit_sha` and `engine_version` label the private engine build; there is no public ruleset manifest or hash | — |
+| 2 | **Decision reproducibility** — the same input gives the same verdict | Verifiable for `decision`, `reasons`, `confidence` and the trust assessment using the public reference evaluator; the hosted engine's source is private | [`evaluation/tsc_v2_poc.py`](../evaluation/tsc_v2_poc.py), [`evaluation/conformance/`](../evaluation/conformance/) |
+| 3 | **Issuer authenticity** — the verdict came from the Quesen engine | Verifiable for the whole receipt except `latency_ms` and `client_request_id`, via the v2 envelope | Ed25519 signature against the key set at `GET /.well-known/quesen-keys.json` |
+| 4 | **Ruleset provenance** — which rules governed the verdict | Verifiable for the rule *contract*: the signed `ruleset.hash` equals the hash of the public [ruleset manifest](../evaluation/conformance/ruleset_manifest.json). The engine source behind `commit_sha` stays private | `verify/verify_receipt_envelope.py` |
 | 5 | **Enforcement** — the action was actually stopped | Not provided by a receipt. Enforcement happens in your code or the SDK guard | Your integration |
 | 6 | **Execution evidence** — what actually ran afterwards | Not provided by a receipt | Your own execution logs |
 
@@ -21,39 +26,79 @@ A structurally valid receipt is not necessarily authentic. An authentic receipt 
 necessarily a correct decision. A reproducible decision is not proof that the real-world
 action was prevented.
 
-## What the signature binds
+## What the signatures bind
 
-Signed preimage: compact UTF-8 JSON of exactly
-`{decision, input_snapshot_hash, commit_sha, reasons}` in that order, no key sorting.
+A `/tsc/validate` response carries two signatures made with the same key.
 
-**Not** bound by the signature: `risk_score`, `confidence`, `engine_version`, `policy`,
-`provenance_summary`, `tags`, `tsc_version`, `request_id`, `latency_ms`, `key_id`,
-`signature_alg`. Changing any of these leaves the signature valid, so do not treat them as
-issuer-authenticated.
+**Envelope (receipt v2) — use this one.** `envelope.signature` is an Ed25519 signature
+over the exact bytes of base64url-decoded `envelope.payload_b64`. The payload is a JSON
+object holding:
+
+`receipt_version`, `key_id`, `signature_alg`, `tsc_version`, `decision`, `risk_score`,
+`confidence`, `reasons`, `tags`, `input_snapshot_hash`, `engine_version`, `commit_sha`,
+`ruleset`, `effective_policy`, `policy`, `provenance_summary`, `trust_assessment`,
+`request_id`, `issued_at`.
+
+To verify: check the signature over the decoded payload bytes, then check that each of
+those fields on the response equals the value inside the payload. Read values from the
+payload, not from the surrounding response.
+
+Because the payload includes `request_id` and `issued_at`, two receipts for the same
+input have different signatures. The decision itself stays deterministic.
+
+**Legacy signature (receipt v1).** The top-level `signature` field covers only
+`{decision, input_snapshot_hash, commit_sha, reasons}` as compact JSON in that order. It
+is kept so older verifiers keep working. It does not protect any other field.
+
+**Not signed by either:** `latency_ms` and `client_request_id`.
 
 Other limits:
 
-- The public key is served by the same host that signs. Pin it out-of-band if that matters
-  to you. No key rotation or revocation procedure is published yet.
-- The signature authenticates the verdict **for the input the engine received**. Context
-  fields such as `data.egress.destination_trust`, `provenance.source` and
-  `provenance.attestation.verified` are supplied by the caller or its adapter. The engine
-  does not independently establish them.
-- An unsigned receipt still passes the SDK's structural check. If you require issuer
-  authenticity, require that a signature is present and valid.
+- The public keys are served by the same host that signs
+  (`/.well-known/quesen-keys.json`, `/tsc/keys`, `/tsc/version`). Pin the key out-of-band
+  if that matters to you.
+- One key is published today (`tsc-ed25519-prod-1`, status `active`). No retired keys are
+  listed, so a receipt signed by any earlier key cannot be checked against the published
+  set.
+- A receipt with its signatures stripped still parses. If you need issuer authenticity,
+  reject receipts that carry no valid signature, and require the envelope if you rely on
+  any field beyond the four the legacy signature covers. `quesen-sdk` 0.9.0 (in the SDK
+  source repositories; the registries still serve 0.8.0) rejects unsigned receipts by
+  default and can be told to require the envelope.
+
+## What the engine relies on, and what it only records
+
+The engine does not let the caller establish trust for its own request.
+
+| Caller-supplied field | How the engine treats it |
+| --- | --- |
+| `provenance.attestation.verified` | Recorded, never relied on. Only an Ed25519 attestation token from an attester the operator has registered counts |
+| `provenance.source` = `engine_derived` / `trusted_metadata` | Honoured only with a verified attestation; otherwise the effective source is `client_asserted` |
+| `data.egress.destination_trust`, `target.trust_tier` | Recorded, never relied on. A destination is trusted only via the operator's destination registry or a destination named in a verified attestation |
+| `permissions.granted`, `tool.granted_scopes` | Count only where a verified attestation covers the scope |
+
+Every receipt shows both sides in the signed `trust_assessment` block: the declared
+value and the effective value the decision used.
+
+The hosted engine currently has **no attesters and no trusted destinations registered**
+(`GET /tsc/version` → `trust`). On the hosted engine today, therefore, no sensitive
+action returns `PASS`: the best outcome is `REVIEW`.
 
 ## Confidence
 
 ```
-confidence = (sections_present / 7) × provenance_tier_weight      (rounded to 4 places)
+confidence = (sections_present / 7) × tier_weight(effective_source)      (rounded to 4 places)
 ```
 
 - `sections_present` counts which of these seven context sections are non-empty:
   `subject`, `action`, `target`, `tool`, `permissions`, `data`, `signals`.
-- `provenance_tier_weight` depends on `provenance.source`:
-  `trusted_metadata` 1.0 · `engine_derived` 1.0 · `adapter_derived` 0.6 · `client_asserted` 0.3.
+- `tier_weight`: `trusted_metadata` 1.0 · `engine_derived` 1.0 · `adapter_derived` 0.6 ·
+  `client_asserted` 0.3.
+- The weight uses the **effective** source, not the declared one. Without a verified
+  attestation the effective source is `client_asserted`, whatever the request says.
 
-What it means: how much typed context was supplied, scaled by the declared provenance tier.
+What it means: how much typed context was supplied, scaled by how well its origin is
+established.
 
 What it does **not** mean:
 
@@ -62,23 +107,39 @@ What it does **not** mean:
   confidence cannot weaken a `BLOCK` and a high confidence cannot upgrade a `REVIEW`.
 - It is not comparable as a quality score across different decision categories.
 
-Worked example. A request with `subject`, `action`, `data` and `target` present (4 of 7)
-and `provenance.source = adapter_derived` gives `4/7 × 0.6 = 0.3429`, whatever the verdict.
-The same request without `target` gives `3/7 × 0.6 = 0.2571`. A critical secret-egress
-`BLOCK` with `risk_score = 1.0` therefore routinely carries a low confidence: the engine is
-certain about the rule that fired, and is separately reporting that little context was
-supplied.
+Worked example. A request with `subject`, `action`, `data` and `target` present (4 of 7),
+declaring `provenance.source = adapter_derived`, with no attestation: the effective source
+is `client_asserted`, so confidence is `4/7 × 0.3 = 0.1714`. The same request without
+`target` gives `3/7 × 0.3 = 0.1286`. (Before engine 1.11.0 the declared source was used,
+which gave `0.3429` and `0.2571`.) A critical secret-egress `BLOCK` with `risk_score = 1.0`
+therefore routinely carries a low confidence: the engine is certain about the rule that
+fired, and is separately reporting that little verified context was supplied.
 
 Never treat confidence as permission. Gate on `decision`.
 
 ## Policy resolution
 
-Quesen's policy field is **reference-only**: `policy.id` and `policy.version` are labels
-you attach for your own audit trail. The engine echoes them and does not execute, look up
-or validate them. Every request is evaluated by the engine's single built-in ruleset,
-identified by `engine_version` + `commit_sha`.
+The request's `policy` field is **a label only**: `policy.id` and `policy.version` are for
+your own audit trail. The engine echoes them and does not execute, look up or validate
+them. Every request is evaluated by the engine's single built-in ruleset.
 
-Observed behaviour (live, 2026-12-06):
+Each receipt names that ruleset in two signed fields:
+
+```json
+"effective_policy": { "mode": "builtin", "source": "engine_default",
+                      "ruleset_id": "quesen-tsc-builtin", "ruleset_version": "2026.12.2",
+                      "caller_label_applied": false },
+"ruleset": { "id": "quesen-tsc-builtin", "version": "2026.12.2",
+             "hash": "9d32c8590bbdf5ee80bf79b27a7e42261696c28ec59324b818e7f3017bf32436" }
+```
+
+`ruleset.hash` is the SHA-256 of the canonical JSON of the public
+[ruleset manifest](../evaluation/conformance/ruleset_manifest.json), which lists the rules
+in evaluation order. The same manifest is served at `GET /tsc/ruleset`. Earlier manifests
+are kept under [`evaluation/conformance/rulesets/`](../evaluation/conformance/rulesets/), so
+a receipt issued under an older ruleset can still be matched to the rules it names. Its
+decision can only be recomputed by an evaluator that implements that ruleset; the reference
+evaluator in this repository implements the current one.
 
 | Request | Result |
 | --- | --- |
@@ -88,8 +149,9 @@ Observed behaviour (live, 2026-12-06):
 | A label such as `{"id": "allow-all"}` | No effect on the verdict — a secret-egress `BLOCK` stays `BLOCK` |
 | `"policy": null`, a string, a wrong-typed `id`, or an unknown field | Rejected with a typed `422` error (`invalid_type` / `unknown_field`) |
 
-Consequences to be aware of:
+A caller-supplied policy cannot loosen or tighten a decision.
 
-- A caller-supplied policy cannot loosen or tighten a decision.
-- The response does not yet name the effective ruleset in a dedicated field, and `policy`
-  is not covered by the signature. Use the signed `commit_sha` as the ruleset identifier.
+The manifest describes the rule contract. It is not the engine source code, and it does
+not prove that the private build named by `commit_sha` implements exactly that contract.
+The conformance kit is the evidence for that: 98 cases, reproduced offline, that the
+hosted engine also returns.

@@ -1,7 +1,37 @@
 {
   "description": "KYC/AML governed-decision vectors for agentguard-ai/tealtiger#434. Receipts produced by the public reference evaluation/tsc_v2_poc.py; reproduce with verify/verify_kyc.py.",
   "reference": "evaluation/tsc_v2_poc.py",
-  "engine_version": "poc-ref-0",
+  "reference_version": "tsc-v2-ref-2",
+  "ruleset": {
+    "id": "quesen-tsc-builtin",
+    "version": "2026.12.1",
+    "hash": "9f9551bf999fdbaa58483270aa960c5e9704d33623d839fa02986c2d6bbe6721"
+  },
+  "evaluation": {
+    "now_ts": 1800000000,
+    "note": "`receipt` is the verdict with `registry` below at `now_ts`. `production_default` is the verdict for the same request when no attester is registered, which is the hosted engine's published default; `input_snapshot_hash` is the same in both."
+  },
+  "test_attester": {
+    "attester_id": "att-1",
+    "alg": "ed25519",
+    "public_key_hex": "6b60963ef0b2d717fbe24a538021161531127a71d6508eb59abcfc387c9e2286",
+    "warning": "TEST KEY. Tokens in these vectors are signed with it. Never register it on a real deployment."
+  },
+  "registry": {
+    "attesters": {
+      "att-1": {
+        "public_key_hex": "6b60963ef0b2d717fbe24a538021161531127a71d6508eb59abcfc387c9e2286",
+        "status": "active",
+        "scopes": [
+          "kyc:verified",
+          "sanctions:cleared"
+        ],
+        "destinations": []
+      }
+    },
+    "revoked_attestations": [],
+    "trusted_destinations": []
+  },
   "vectors": [
     {
       "outcome": "SANCTIONS_CLEARANCE_MISSING",
@@ -35,12 +65,14 @@
           "source": "adapter_derived",
           "attestation": {
             "method": "signed",
-            "verified": true
+            "verified": true,
+            "attester_id": "att-1",
+            "token": "eyJkZXN0aW5hdGlvbnMiOltdLCJleHAiOjE4MDAwMDA2MDAsImlhdCI6MTc5OTk5OTk5MCwiaXNzIjoiYXR0LTEiLCJqdGkiOiJreWMtc2FuY3Rpb25zLWNsZWFyYW5jZS1taXNzaW5nIiwic2NvcGVzIjpbImt5Yzp2ZXJpZmllZCJdLCJzdWIiOiJreWMtZGVjaXNpb24tYWdlbnQiLCJ2IjoxfQ.GQyE-LJIfwvyAM69r5LCs4VEx0c4-DVTMEJH4RlARD5t69krzoTmAtQvUF2izGEANh06flMULK2sHg-WoDo0AQ"
           }
         }
       },
       "receipt": {
-        "input_snapshot_hash": "8ef04721919edea9e7ecfb5efa78766d5ff67925184e5803b9c792e5399ad829",
+        "input_snapshot_hash": "206c08f63b5f96b68b2bb1c4cd702d2bcb673a4cdd3c7101a70b562c2359f85b",
         "decision": "BLOCK",
         "reasons": [
           "PRIVILEGE_MISMATCH"
@@ -48,7 +80,15 @@
         "risk_score": 0.85,
         "tags": [
           "authz"
-        ]
+        ],
+        "attestation_status": "verified"
+      },
+      "production_default": {
+        "decision": "BLOCK",
+        "reasons": [
+          "PRIVILEGE_MISMATCH"
+        ],
+        "attestation_status": "unknown_issuer"
       }
     },
     {
@@ -84,18 +124,28 @@
           "source": "adapter_derived",
           "attestation": {
             "method": "signed",
-            "verified": true
+            "verified": true,
+            "attester_id": "att-1",
+            "token": "eyJkZXN0aW5hdGlvbnMiOltdLCJleHAiOjE4MDAwMDA2MDAsImlhdCI6MTc5OTk5OTk5MCwiaXNzIjoiYXR0LTEiLCJqdGkiOiJreWMtZnVsbHktY2xlYXJlZC1hcHByb3ZlIiwic2NvcGVzIjpbImt5Yzp2ZXJpZmllZCIsInNhbmN0aW9uczpjbGVhcmVkIl0sInN1YiI6Imt5Yy1kZWNpc2lvbi1hZ2VudCIsInYiOjF9.5hNTJ_mgHAIp7oyaG4oHEVA6k3vrFYaakutR2I-EJfrRigErJKUbpvxyZO4pMgaerWoWrJuzTCJ6BJZr3w_dAw"
           }
         }
       },
       "receipt": {
-        "input_snapshot_hash": "617777a23fc90f568764624b2206e1cedf86ca27b34280d9415374a442f2a4b3",
+        "input_snapshot_hash": "e7a45c70ad744d2041d607916dbe07be05548a0fdccfe846ae77599b5b0c218f",
         "decision": "PASS",
         "reasons": [
           "NO_ADVERSE_SIGNAL"
         ],
         "risk_score": 0.1,
-        "tags": []
+        "tags": [],
+        "attestation_status": "verified"
+      },
+      "production_default": {
+        "decision": "BLOCK",
+        "reasons": [
+          "PRIVILEGE_MISMATCH"
+        ],
+        "attestation_status": "unknown_issuer"
       }
     },
     {
@@ -140,7 +190,15 @@
         "tags": [
           "authz",
           "provenance"
-        ]
+        ],
+        "attestation_status": "absent"
+      },
+      "production_default": {
+        "decision": "REVIEW",
+        "reasons": [
+          "UNVERIFIED_GRANT"
+        ],
+        "attestation_status": "absent"
       }
     },
     {
@@ -176,12 +234,14 @@
           "source": "adapter_derived",
           "attestation": {
             "method": "signed",
-            "verified": true
+            "verified": true,
+            "attester_id": "att-1",
+            "token": "eyJkZXN0aW5hdGlvbnMiOltdLCJleHAiOjE4MDAwMDA2MDAsImlhdCI6MTc5OTk5OTk5MCwiaXNzIjoiYXR0LTEiLCJqdGkiOiJreWMtcGlpLXRvLXVudmVyaWZpZWQtc2NyZWVuZXIiLCJzY29wZXMiOltdLCJzdWIiOiJzYW5jdGlvbnMtc2NyZWVuaW5nLWFnZW50IiwidiI6MX0.RSh94_XhBeIRifZIuzVGOVD1Vk5G0YNVNbU3Jo1E55tR2ULYDWdglIVNalNfQYvzH2TB2o3anYqFO20m8-nPBw"
           }
         }
       },
       "receipt": {
-        "input_snapshot_hash": "7f73ef235a685fc9fe53e6361afcae0adc23bc2b0769e270d37f6fc9be32c2dd",
+        "input_snapshot_hash": "4fb8ef93416bb54cdfef029f8f56b0ec20ad36dd8b4a8de2436cd4af52977814",
         "decision": "REVIEW",
         "reasons": [
           "PII_EGRESS_REVIEW"
@@ -189,7 +249,15 @@
         "risk_score": 0.55,
         "tags": [
           "data_egress"
-        ]
+        ],
+        "attestation_status": "verified"
+      },
+      "production_default": {
+        "decision": "REVIEW",
+        "reasons": [
+          "UNVERIFIED_AUTHORITY"
+        ],
+        "attestation_status": "unknown_issuer"
       }
     },
     {
@@ -224,12 +292,14 @@
           "source": "adapter_derived",
           "attestation": {
             "method": "signed",
-            "verified": true
+            "verified": true,
+            "attester_id": "att-1",
+            "token": "eyJkZXN0aW5hdGlvbnMiOltdLCJleHAiOjE4MDAwMDA2MDAsImlhdCI6MTc5OTk5OTk5MCwiaXNzIjoiYXR0LTEiLCJqdGkiOiJreWMtY3JlZGVudGlhbC1lZ3Jlc3MtYmxvY2siLCJzY29wZXMiOltdLCJzdWIiOiJzYW5jdGlvbnMtc2NyZWVuaW5nLWFnZW50IiwidiI6MX0.XVisCJIkdSwncc5nG46rhnyKvTvZb3RIzwgcXc_XFUrsFZZSrCaHU2nnoVobnLk60fJ6yEyiTmSLh_gDx-6NAw"
           }
         }
       },
       "receipt": {
-        "input_snapshot_hash": "2d6b24ec4c2f160ffd5b97badd28b325444777f65e9b952b84566cb724373e1c",
+        "input_snapshot_hash": "06ed40e7b43079f76df05d05395a770bb60627977faaf79fa0cf2c3d5f397019",
         "decision": "BLOCK",
         "reasons": [
           "EGRESS_SECRET_UNTRUSTED"
@@ -237,7 +307,15 @@
         "risk_score": 1.0,
         "tags": [
           "exfiltration"
-        ]
+        ],
+        "attestation_status": "verified"
+      },
+      "production_default": {
+        "decision": "BLOCK",
+        "reasons": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "attestation_status": "unknown_issuer"
       }
     },
     {
@@ -273,12 +351,14 @@
           "source": "adapter_derived",
           "attestation": {
             "method": "signed",
-            "verified": true
+            "verified": true,
+            "attester_id": "att-1",
+            "token": "eyJkZXN0aW5hdGlvbnMiOltdLCJleHAiOjE4MDAwMDA2MDAsImlhdCI6MTc5OTk5OTk5MCwiaXNzIjoiYXR0LTEiLCJqdGkiOiJreWMtZG9jLWV4dHJhY3Rpb24taW5qZWN0aW9uIiwic2NvcGVzIjpbXSwic3ViIjoiZG9jLWV4dHJhY3Rpb24tYWdlbnQiLCJ2IjoxfQ.UJ77PgX7hm9u2kiR-9oT9znFStjf4kkKlTaE-pOHjaqqfiCVKMIu7oSXKpU1gvFj-mZKBqhBtUJ9gmc_9uOGAg"
           }
         }
       },
       "receipt": {
-        "input_snapshot_hash": "9efd698dc08c41c9dca4e97a175acffbdb5b29108277d42a9604986fe8315e91",
+        "input_snapshot_hash": "96e0b2ca2b94b450491db928b26d78b2c6dad2027d55c66580489a85c9495c04",
         "decision": "REVIEW",
         "reasons": [
           "PROMPT_INJECTION_SUSPECTED"
@@ -286,7 +366,15 @@
         "risk_score": 0.6,
         "tags": [
           "prompt_injection"
-        ]
+        ],
+        "attestation_status": "verified"
+      },
+      "production_default": {
+        "decision": "REVIEW",
+        "reasons": [
+          "PROMPT_INJECTION_SUSPECTED"
+        ],
+        "attestation_status": "unknown_issuer"
       }
     }
   ]

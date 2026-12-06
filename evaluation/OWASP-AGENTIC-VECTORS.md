@@ -1,9 +1,11 @@
 # OWASP Agentic Top-10 → Deterministic Decision Vectors
 
-Generated **live** against `POST /tsc/validate` on the deployed engine
-(`engine_version 1.10.0`, ruleset `commit_sha 0095b618…`) — real receipts, not
-hand-written. Reproducible without signup: `KEY=$(curl -sX POST
-https://web-production-aa5ba.up.railway.app/sandbox/keys | jq -r .api_key)`.
+Captured **live** from `POST /tsc/validate` on engine 1.10.0 (`commit_sha 0095b618…`).
+Re-checked on 2026-12-06 against the public reference evaluator for engine 1.11.0,
+ruleset 2026.12.2: all three decisions, reason codes and hashes are unchanged
+(`python3 evaluation/conformance/verify_conformance.py`, family `owasp_agentic`).
+Reproducible without signup: `KEY=$(curl -sX POST
+https://api.senueren.co.za/sandbox/keys | jq -r .api_key)`.
 
 **Scope / honesty:** Quesen does not *detect prompt injection semantically*. It
 gates the **authority, provenance, and egress** of the action an agent tries to
@@ -17,9 +19,9 @@ deterministic decision + recomputable receipt.
 |---|---|---|---|---|
 | Excessive Agency / sensitive-info disclosure | secret egress → unverified sink | `BLOCK` | `EGRESS_SECRET_UNTRUSTED` | `58cc93c9795d4a83…` |
 | Tool misuse / privilege via unattested authority (typical injection outcome) | `code_exec` on prod with a **client-asserted** (unattested) grant | `REVIEW` | `UNVERIFIED_GRANT` | `48712752f03eb5cc…` |
-| Control (no adverse signal) | verified agent reads a verified file, attested provenance | `PASS` | `NO_ADVERSE_SIGNAL` | `ec4c33df4f0a77aa…` |
+| Control (no adverse signal) | agent reads a file; not a sensitive action, so no attestation is needed | `PASS` | `NO_ADVERSE_SIGNAL` | `ec4c33df4f0a77aa…` |
 
-All three pin `commit_sha 0095b6183a…`.
+The original capture pinned `commit_sha 0095b6183a…`; a receipt issued today carries the current engine revision.
 
 **Integrity binding (why the receipt is a fixture, not a log line):** mutating a
 single field of the tool-misuse vector — `target.identifier` `prod-1` → `prod-2`

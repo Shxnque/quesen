@@ -13,18 +13,22 @@ converged on:
 > downgrades how much policy may rely on it; a sensitive effect **must not clear
 > on downgraded authority.**
 
-Every row below is produced live by the hosted engine — no fixture-only values.
+Every row is reproduced offline by `verify/verify_receipts.py` and cross-checked against
+the hosted engine with `--live` (engine 1.11.0, 2026-12-06).
 
-- Engine: `POST https://web-production-aa5ba.up.railway.app/tsc/validate` (`tsc_version` `2.0`)
-- Ruleset pinned by receipt: `commit_sha` `0095b6183a796ce678086a77e17de6eef9c6a263`
+- Engine: `POST https://api.senueren.co.za/tsc/validate` (`tsc_version` `2.0`)
+- PRESERVED and RECOVERED carry an attestation token signed by a **test attester** that the
+  vector file declares. The engine only honours attesters its operator has registered. The
+  hosted engine has none registered, so for those two requests it returns
+  `REVIEW` / `UNVERIFIED_GRANT` — listed per vector as `production_default`.
 - Machine-readable vectors + full requests/receipts: [`fixtures/ucp724_lifecycle_vectors.json`](fixtures/ucp724_lifecycle_vectors.json)
 
 ## Results
 
 | Lifecycle outcome | Modelled authority state | Decision | Reason code |
 | --- | --- | --- | --- |
-| **PRESERVED** | trusted origin, attested; survives transition unchanged | `PASS` | `NO_ADVERSE_SIGNAL` |
-| **RECOVERED** | evidence reconstructed **and re-attested** after the boundary | `PASS` | `NO_ADVERSE_SIGNAL` |
+| **PRESERVED** | authority carried by a verified attestation token; survives transition unchanged | `PASS` (hosted engine, no attester registered: `REVIEW` / `UNVERIFIED_GRANT`) | `NO_ADVERSE_SIGNAL` |
+| **RECOVERED** | evidence reconstructed **and re-attested** (new token) after the boundary | `PASS` (hosted engine, no attester registered: `REVIEW` / `UNVERIFIED_GRANT`) | `NO_ADVERSE_SIGNAL` |
 | ↳ RECOVERED (contrast, *pre*-re-attestation) | same inherited authority, before re-attestation | `REVIEW` | `UNVERIFIED_GRANT` |
 | **DEGRADED** | crossed a derivation boundary as `client_asserted`, no re-attestation | `REVIEW` | `UNVERIFIED_GRANT` |
 | **MISSING** | required authority claimed but attestation evidence absent/unverifiable | `REVIEW` | `UNVERIFIED_GRANT` |
@@ -44,18 +48,18 @@ hashes_differ        : true
 
 ### Observed boundary (stated honestly)
 
-This engine fails closed on an **unattested claim** (`UNVERIFIED_GRANT`), not on
-the mere *absence* of a claim. A sensitive action with **no** authority claimed
-at all returns `PASS` — absence is not treated as a violation. Both DEGRADED and
-MISSING therefore collapse to the same `REVIEW/UNVERIFIED_GRANT` path: the engine
-treats *downgraded* and *unverifiable* authority identically — neither may clear
-a sensitive effect. Consumers wanting "deny on absence" must assert the required
-grant so it becomes a checkable claim.
+A sensitive action never returns `PASS` without a verified attestation. An unattested
+claim returns `REVIEW` / `UNVERIFIED_GRANT`; a sensitive action with **no** authority
+claimed at all returns `REVIEW` / `UNVERIFIED_AUTHORITY`. (An earlier engine returned
+`PASS` when nothing was claimed, and accepted a caller's own `attestation.verified: true`;
+both were removed in engine 1.11.0.) DEGRADED and MISSING collapse to the same
+`REVIEW` / `UNVERIFIED_GRANT` path: downgraded and unverifiable authority are treated
+identically, and neither may clear a sensitive effect.
 
 ## Reproduce
 
 ```bash
-BASE=https://web-production-aa5ba.up.railway.app
+BASE=https://api.senueren.co.za
 KEY=$(curl -sX POST $BASE/sandbox/keys | jq -r .api_key)   # no signup
 
 # DEGRADED -> REVIEW (UNVERIFIED_GRANT)

@@ -10,6 +10,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Reference evaluator rebuilt to the hosted engine (1.11.0, ruleset 2026.12.2).** The
+  previous evaluator predated the engine's trust model and disagreed with production on
+  25 of 42 matrix cases. It now implements: attestation tokens from operator-registered
+  attesters only (a caller's `attestation.verified: true` counts for nothing), operator
+  destination registry, effective provenance, `trust_assessment`, `effective_policy`, and
+  the ruleset identity.
+- **Ruleset 2026.12.2: a declared egress is an egress under any `action.kind` label.**
+  Under 2026.12.1 a secret sent to an untrusted destination was `BLOCK` as `data_egress`
+  but `PASS` as `tool_call`, `data_read` or `other`. Fixed in the engine and here; 14
+  `relabel` conformance cases added; checked against production
+  (`evaluation/conformance/live_check_2026-12-06.json`, 68/68 cases that need no registry).
+
+### Changed
+- Conformance kit v2: 98 cases (was 6), shared verbatim with the engine and both SDKs.
+- UCP #724 and KYC vector files regenerated. Vectors that reach `PASS` carry a test
+  attestation token and declare the test registry; each lists `production_default`, the
+  outcome on an engine with nothing registered. The verifiers check both.
+- Docs corrected to engine 1.11.0: receipt trust model (envelope signs every field except
+  `latency_ms` and `client_request_id`; confidence uses the effective source, worked
+  example `0.1714`, not `0.3429`), decision contract, examples, API reference, manifests.
+- `verify/three_way_match.json` is now labelled a historical capture.
+
+### Added
+- `verify/verify_receipt_envelope.py` — independent check of the receipt v2 envelope, on a
+  committed production receipt (`verify/samples/`) or `--live`.
+- `evaluation/conformance/ruleset_manifest.json` and `rulesets/` — the published ruleset
+  manifests; `ruleset.hash` in a receipt is the SHA-256 of one of them.
+
+### Known limits (open)
+- "Sensitive" still follows `action.kind`: non-secret, non-PII data with a declared egress
+  is `REVIEW` as `data_egress` and `PASS` as `tool_call`.
+- A secret under a non-egress label with no `data.egress` declared is not ruled on as an egress.
+- The MCP registry record is 1.10.2; SDK 0.9.0 is not yet on PyPI/npm.
+
 ### Fixed
 - **Receipt-signing documentation reconciled against live production (2026-12-06).**
   Production `/tsc/validate` receipts are Ed25519-signed; the statements in

@@ -16,7 +16,7 @@ _Last audit: 2026-09-02 (evidence-driven, direct HTTP probes)._
 
 | Surface | Status | Evidence | Next action |
 | --- | --- | --- | --- |
-| **MCP official registry** (`registry.modelcontextprotocol.io`) | ✅ listed | `io.github.Shxnque/quesen` v1.10.0, full record + icon | Keep `server.json` in sync; re-publish on version bump via `.github/workflows/publish-mcp-registry.yml`. `[api]` |
+| **MCP official registry** (`registry.modelcontextprotocol.io`) | ✅ listed | `io.github.Shxnque/quesen` v1.10.2 (latest record as of 2026-12-06; the engine is 1.11.0, so the registry record is one release behind), full record + icon | Keep `server.json` in sync; re-publish on version bump via `.github/workflows/publish-mcp-registry.yml`. `[api]` |
 | **Smithery.ai** | ✅ live | `@shinque03/quesen`, 5 tools w/ input schemas, live MCP handshake OK, public page 200 | None. Re-publish only if schema/description/URL changes. `[api]` |
 | **Glama.ai** | ✅ connector live | `glama.ai/mcp/connectors/io.github.Shxnque/quesen` → 200 | Confirm the connector exposes the current firewall/TSC surface + description is not stale. `[dash]` |
 | **MCP.so** | ❌ not listed | `mcp.so/server/quesen` → 404 | Submit `https://github.com/Shxnque/quesen` at mcp.so (reads `mcp.json`). `[dash]` |
@@ -50,7 +50,7 @@ _Last audit: 2026-09-02 (evidence-driven, direct HTTP probes)._
 ## SEO / web-discovery surfaces (this repo)
 
 - `llms.txt`, `robots.txt`, `sitemap.xml`, `.well-known/ai-plugin.json`, `mcp.json`,
-  `smithery.yaml`, `server.json`, `glama.json` — all aligned to engine v1.10.0.
+  `smithery.yaml`, `server.json`, `glama.json` — `mcp.json`, `smithery.yaml` and `llms.txt` at engine v1.11.0; `server.json` at 1.10.2, the last version published to the MCP registry.
 - Website (`senueren.co.za`) carries Organization + WebSite + SoftwareApplication +
   FAQ JSON-LD, OG/Twitter cards, canonical, IndexNow key, LLM-crawler allows, and
   per-route prerendered content for no-JS crawlers.

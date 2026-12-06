@@ -3,7 +3,7 @@
 **Status:** SHIPPED. The TSC v2 decision surface is live on the deployed engine:
 `POST /tsc/validate` returns `PASS | REVIEW | BLOCK | SKIP` with reason codes and
 the emitted receipt fields, and `GET /tsc/version` reports `tsc_schema_version 2.0,
-engine_version 1.10.0`. See the shipped, reproducible-without-signup surface in
+engine_version 1.11.0`. See the shipped, reproducible-without-signup surface in
 [`../api-reference.md` → **POST /tsc/validate**](../api-reference.md#post-tsc-validate).
 This document remains the **design rationale** for that surface; where a field
 below is not yet emitted by the deployed engine it is called out inline rather

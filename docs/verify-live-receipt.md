@@ -32,6 +32,17 @@ curl -s -X POST https://api.senueren.co.za/tsc/validate \
 
 ## 3. Verify the signature independently (no Quesen code needed)
 
+The response carries two signatures. The **envelope** (receipt v2) covers the whole
+receipt and is the one to rely on:
+
+```bash
+pip install requests cryptography
+python3 verify/verify_receipt_envelope.py --live   # or with no flag: offline, on a committed production receipt
+```
+
+The rest of this section shows the older four-field signature, which is still emitted for
+existing verifiers.
+
 The signed preimage is the canonical byte encoding of **exactly**
 `{decision, input_snapshot_hash, commit_sha, reasons}` in that fixed order (compact JSON,
 UTF-8, no key sorting) — the same bytes `quesen-sdk` (`canonical_receipt_bytes` /
@@ -65,16 +76,18 @@ python3 verify/verify_live_signing.py
 
 ## What the signature covers — and what it does not
 
-| Covered by the signature | Not covered (can change without breaking the signature) |
-| --- | --- |
-| `decision`, `input_snapshot_hash`, `commit_sha`, `reasons` | `risk_score`, `confidence`, `engine_version`, `policy`, `provenance_summary`, `tags`, `tsc_version`, `request_id`, `latency_ms`, `key_id`, `signature_alg` |
+| Signature | Covers | Does not cover |
+| --- | --- | --- |
+| `envelope` (v2) | every receipt field, including `risk_score`, `confidence`, `engine_version`, `ruleset`, `effective_policy`, `trust_assessment`, `request_id`, `issued_at` | `latency_ms`, `client_request_id` |
+| `signature` (v1, legacy) | `decision`, `input_snapshot_hash`, `commit_sha`, `reasons` | everything else |
 
 Three further limits, stated plainly:
 
 - The public key comes from the same host that signs. Pin it out-of-band if you need
   protection against an impersonated or compromised host.
 - `commit_sha` names a revision of the private engine. It is an opaque label, not a
-  publicly checkoutable artifact.
+  publicly checkoutable artifact. The rule contract is public: the signed `ruleset.hash` is
+  the hash of the ruleset manifest in this repository.
 - The signature authenticates the verdict for the input the engine was given. It does
   not establish that the input was truthful.
 
@@ -85,6 +98,6 @@ The full breakdown is in [`receipt-trust-model.md`](receipt-trust-model.md).
 - **Authorization ≠ execution.** A receipt is proof of a *decision*, never proof an action
   ran. See [`docs/security-context`](security-context/) and the evidence/execution-binding
   and **admissibility** (constraint-bound authority) primitives in `quesen-sdk`.
-- **Deterministic.** No model inference in the scoring path — same input, same verdict,
-  same bytes, forever (pin `commit_sha`).
+- **Deterministic.** No model inference in the scoring path — same input and same ruleset,
+  same verdict. The receipt names the ruleset by version and hash.
 - **Portable.** Verify offline with the public `verify/` bundle or `quesen verify <receipt>`.

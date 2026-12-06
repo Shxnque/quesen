@@ -4,7 +4,7 @@
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Shxnque%2Fquesen-8B5CF6?labelColor=1F2937)](https://registry.modelcontextprotocol.io/v0/servers?search=quesen)
 [![Smithery](https://img.shields.io/badge/Smithery-%40shinque03%2Fquesen-6366F1?labelColor=1F2937)](https://smithery.ai/server/@shinque03/quesen)
 [![ASP version](https://img.shields.io/badge/ASP-1.0-06B6D4?labelColor=1F2937)](docs/api-reference.md)
-[![Engine version](https://img.shields.io/badge/engine-1.10.0-16A34A?labelColor=1F2937)](https://api.senueren.co.za/version)
+[![Engine version](https://img.shields.io/badge/engine-1.11.0-16A34A?labelColor=1F2937)](https://api.senueren.co.za/version)
 [![PyPI](https://img.shields.io/pypi/v/quesen-sdk?label=pypi%20quesen-sdk&labelColor=1F2937&color=3775A9)](https://pypi.org/project/quesen-sdk/)
 [![npm](https://img.shields.io/npm/v/quesen-sdk?label=npm%20quesen-sdk&labelColor=1F2937&color=CB3837)](https://www.npmjs.com/package/quesen-sdk)
 [![Verified receipts](https://img.shields.io/badge/receipts-independently%20verifiable-16A34A?labelColor=1F2937)](verify/README.md)
@@ -21,7 +21,7 @@
 >
 > Unlike log-based governance layers whose audit trail is *their word, kept by
 > them*, a Quesen receipt is **independently verifiable by the caller** —
-> recomputable, and (engine signing enabled) Ed25519-signed. See
+> recomputable and Ed25519-signed. See
 > [`docs/architecture-gap-closers.md`](docs/architecture-gap-closers.md) and
 > client-side **enforcement + receipt verification** in `quesen-sdk` ≥ 0.5.0.
 > **Production engine signing is live** — verify a real signed receipt yourself in
@@ -172,12 +172,14 @@ python3 verify/verify_receipts.py          # offline, stdlib-only
 python3 verify/verify_receipts.py --live   # also cross-check the live engine
 ```
 
-All six UCP #724 vectors show a byte-for-byte three-way match between the
-published fixture, the public reference, and the live engine
-([`verify/README.md`](verify/README.md), [`verify/three_way_match.json`](verify/three_way_match.json)).
+All six UCP #724 vectors reproduce byte-for-byte on `input_snapshot_hash` across the
+published fixture, the public reference, and the live engine, and agree on the decision
+([`verify/README.md`](verify/README.md)). Two of them `PASS` only when an attester is
+registered; the hosted engine has none registered, so it returns `REVIEW` for those two,
+and the verifier checks exactly that.
 That doc also states honestly where independent verification stops today (the
-production ruleset `commit_sha` is not publicly resolvable; the Ed25519 signature covers
-four receipt fields, not the whole response — see
+production ruleset `commit_sha` is not publicly resolvable; the engine source stays private. The receipt envelope is Ed25519-signed over every
+field except `latency_ms` and `client_request_id` — see
 [`docs/receipt-trust-model.md`](docs/receipt-trust-model.md)).
 
 The **egress/authority decision subset** — the part security integrators gate on —
@@ -187,9 +189,10 @@ is now independently *verdict*-replayable offline too, with **zero network**:
 python3 evaluation/conformance/verify_conformance.py   # offline; recomputes decision+reasons+hash
 ```
 
-Six cases (OWASP-agentic + LoopX prepared-Effect PASS/REVIEW/BLOCK) recompute
-byte-for-byte from the public reference evaluator, plus a `prod-1→prod-2`
-integrity-flip check — no signup, key, or hosted call
+98 cases (attestation, destination trust, canonicalisation, action-kind relabelling, the
+42-case live matrix, OWASP-agentic and LoopX prepared-Effect) recompute byte-for-byte from the public
+reference evaluator, plus a `prod-1→prod-2` integrity-flip check — no signup, key, or
+hosted call
 ([`evaluation/conformance/README.md`](evaluation/conformance/README.md)).
 
 ### Tutorials
@@ -202,7 +205,7 @@ integrity-flip check — no signup, key, or hosted call
 ## Live status
 
 - Production: `https://api.senueren.co.za`
-- Health check: `GET /health` returns `{"status":"ok","engine_version":"1.10.0"}`
+- Health check: `GET /health` returns `{"status":"ok","engine_version":"1.11.0"}`
 - Version snapshot: `GET /version` returns full engine + billing + on-chain flags (ASP/1.0)
 - Uptime and version widget on [senueren.co.za/quesen](https://senueren.co.za/quesen)
 
