@@ -119,8 +119,15 @@ from the stored assessment:
 ```
 
 An old assessment is invalid for a run when `effect_id`, `loopx_request_digest`,
-`provider_revision`, `target_binding` or any ruleset pin differs. The receipt is not
-issuer-signed (§7), so it is evidence for comparison in shadow mode, not an authority.
+`provider_revision`, `target_binding` or any ruleset pin differs.
+
+A receipt from the hosted engine carries an Ed25519 `envelope` that signs the decision,
+reasons, `input_snapshot_hash` and the ruleset identity and hash
+([`verify/README.md`](../../verify/README.md)); keep the envelope if issuer
+authentication is wanted. The public key is served by the same host that signs, so pin
+it out-of-band. A verdict recomputed offline with the reference evaluator has no
+signature. In both cases the receipt is evidence for comparison in shadow mode, not an
+authority.
 
 **Not yet done:** this packet still describes a generic prepared-report envelope. It has
 not been mapped onto the exact seam in LoopX's current periodic-report delivery path,
@@ -202,12 +209,13 @@ what is and isn't possible now:
   The three prepared-Effect cases above (PASS routine / REVIEW ambiguity / BLOCK
   backstop) are included and recompute byte-for-byte.
 
-**What remains a boundary (honest):** the kit reproduces the *contract-level*
-decision/reasons/hash for this subset — it does **not** publish the production risk
-weighting/thresholds, make the production `commit_sha` publicly checkoutable, or
-issuer-sign receipts. So the hosted engine is now an *optimisation*, not a *trust
-dependency*, for the egress/authority gate. Full-ruleset + issuer signature remain the
-roadmap in [`verify/README.md`](https://github.com/Shxnque/quesen/blob/main/verify/README.md).
+**What remains a boundary:** the kit reproduces the *contract-level*
+decision, reasons and hash for this subset. The engine source behind `commit_sha` is
+private; that the hosted build implements the public contract is shown by conformance
+cases, not by source inspection. Hosted receipts are issuer-signed (Ed25519 envelope),
+with the key distributed by the signing host. A signature authenticates the verdict, not
+the truth of the facts in the request. Details:
+[`verify/README.md`](https://github.com/Shxnque/quesen/blob/main/verify/README.md).
 
 ## 8. Measurable benefit target (shadow-mode acceptance gate)
 
