@@ -46,10 +46,14 @@ Out of scope:
 
 ## Cryptographic and protocol claims
 
-Quesen's Agent Settlement Protocol (ASP/1.0) uses HMAC-SHA256 in a canonical
-JSON envelope. If you can:
+Quesen's Agent Settlement Protocol (ASP/1.0) signs quotes with HMAC-SHA256 over
+canonical JSON (server-verifiable only). Settlement receipts additionally carry an
+Ed25519 envelope that anyone can verify against the keys at `GET /asp/keys`
+(`verify/verify_settlement_receipt.py`). If you can:
 
 - Produce a valid signature without the shared secret,
+- Produce a settlement envelope that verifies against a published key without
+  holding that key, or alter a signed field without breaking the signature,
 - Replay a redeemed quote,
 - Bypass EIP-3009 authorization on the USDC-on-Base adapter,
 

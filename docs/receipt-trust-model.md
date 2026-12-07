@@ -155,3 +155,47 @@ The manifest describes the rule contract. It is not the engine source code, and 
 not prove that the private build named by `commit_sha` implements exactly that contract.
 The conformance kit is the evidence for that: 98 cases, reproduced offline, that the
 hosted engine also returns.
+
+## Settlement receipts (ASP)
+
+A settlement receipt is a different object from a decision receipt. It is returned by
+`POST /asp/redeem` after a payment proof is accepted, and says that credits were granted to
+an account for a quote. It is signed with a **different key** from decision receipts.
+
+```bash
+python3 verify/verify_settlement_receipt.py          # offline, on a committed TEST VECTOR
+python3 verify/verify_settlement_receipt.py --live   # live key publication
+```
+
+A receipt carries two authenticators:
+
+| Field | What it is | Who can check it |
+| --- | --- | --- |
+| `signature` | HMAC-SHA256 with a secret only the server holds | Only the server. From outside it is not evidence of anything |
+| `envelope` | Ed25519 signature over the bytes of base64url-decoded `envelope.payload_b64` | Anyone, against the keys at `GET /asp/keys` or `GET /.well-known/quesen-asp-keys.json` |
+
+The envelope payload binds: the receipt type and version, the protocol version, the receipt
+id, the quote id, the SHA-256 of the quote that was redeemed, the provider, the settlement
+reference, the credits granted, the account credited (the SHA-256 of its API key) and the
+settlement time. A receipt cannot be re-pointed at another quote, account, settlement or
+amount without breaking the signature.
+
+Limits, stated plainly:
+
+- **No production settlement receipt has been issued yet.** No settlement provider is
+  registered on the hosted engine, so the envelope has been verified on a test vector minted
+  by the engine's redemption code with a published test key, and the live key publication
+  has been checked. It has not been verified on a receipt from a real payment.
+- **The envelope proves who issued the receipt, not that a payment happened.** Whether the
+  referenced settlement exists is decided by the server's provider adapter.
+- **A valid receipt stays valid.** The server refuses to redeem the same settlement twice.
+  A relying party that accepts receipts must de-duplicate on `receipt_id` itself.
+- **The key is distributed by the host that signs**, as for decision receipts. Pin it
+  out-of-band if that matters to you.
+- **Receipts issued without an envelope** (HMAC only) cannot be verified from outside.
+- **`quote_sha256` is over the engine's canonical JSON of the quote** (sorted keys, no
+  whitespace, UTF-8). The quote's `amount_asserted` is a JSON number that the engine renders
+  with a decimal point (`5.0`). A verifier written in a language that renders it as `5`
+  must reproduce the engine's rendering to recompute the hash.
+- **Key rotation:** retired keys are listed with `status: "retired"` and `retired_at`. A
+  retired key must not be accepted for a receipt settled after `retired_at`.

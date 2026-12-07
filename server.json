@@ -25,7 +25,7 @@
       "headers": [
         {
           "name": "X-API-Key",
-          "description": "Quesen API key issued via https://senueren.co.za/quesen. Required for quesen.validate / quesen.simulate / quesen.report; not required for quesen.health / quesen.version.",
+          "description": "Quesen API key issued via https://senueren.co.za/quesen. Required for quesen.report. Not required for quesen.health / quesen.version. quesen.validate / quesen.simulate currently answer without a key and are rate limited.",
           "isRequired": false,
           "isSecret": true,
           "format": "string"

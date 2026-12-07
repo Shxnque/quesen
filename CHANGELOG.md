@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `relabel` conformance cases added; checked against production
   (`evaluation/conformance/live_check_2026-12-06.json`, 68/68 cases that need no registry).
 
+- **MCP docs corrected to the hosted endpoint.** `quesen.report` requires an API key over
+  MCP; the endpoint is rate limited (120 calls per minute per client, HTTP `429`) and
+  batches are capped at 20. `docs/mcp.md` no longer tells users to run
+  `python -m quesen.mcp_server` after `pip install quesen-sdk`: that package does not ship
+  an MCP server. The docs now state that the MCP tools are the v1 scoring engine and return
+  no signed receipt. `server.json` no longer says a key is required for `quesen.validate` /
+  `quesen.simulate` (they currently answer without one).
+
 ### Changed
 - Conformance kit v2: 98 cases (was 6), shared verbatim with the engine and both SDKs.
 - UCP #724 and KYC vector files regenerated. Vectors that reach `PASS` carry a test
@@ -34,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `verify/three_way_match.json` is now labelled a historical capture.
 
 ### Added
+- `verify/verify_settlement_receipt.py` — independent check of the Ed25519 envelope on an
+  ASP settlement receipt (keys at `GET /asp/keys`): signature, field binding, quote and
+  account binding, key use and retirement, tamper rejection. The committed sample is a test
+  vector minted by the engine with a published test key; no production settlement receipt
+  exists yet. Documented in `docs/receipt-trust-model.md`.
 - `verify/verify_receipt_envelope.py` — independent check of the receipt v2 envelope, on a
   committed production receipt (`verify/samples/`) or `--live`.
 - `evaluation/conformance/ruleset_manifest.json` and `rulesets/` — the published ruleset

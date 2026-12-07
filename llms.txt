@@ -63,6 +63,7 @@ mcp = "POST /mcp (JSON-RPC 2.0 over Streamable HTTP)"
 asp_quotes = "POST /asp/quotes"
 asp_redeem = "POST /asp/redeem"
 asp_providers = "GET /asp/providers"
+asp_keys = "GET /asp/keys (Ed25519 settlement-receipt verification keys)"
 
 [docs]
 integrations = "https://github.com/Shxnque/quesen/blob/main/docs/integrations.md"
