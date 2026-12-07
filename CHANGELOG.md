@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (hosted API, 2026-12-07)
+- **Execution grants.** `POST /tsc/grants` issues a signed, single-use grant for one exact
+  action when the engine's own decision is `PASS`; the executor calls
+  `POST /tsc/grants/consume` before acting. Keys at `GET /tsc/grants/keys`. Specification
+  and threat model: [`docs/execution-grants.md`](docs/execution-grants.md). A grant enforces
+  nothing unless the executor refuses to act without a successful consumption; SDK helpers
+  and framework guards are not built yet.
+- **MCP tool `quesen.tsc_validate`.** The TSC v2 decision over MCP, same code and same
+  signed response as `POST /tsc/validate`. Requires an API key. The five v1 tools are
+  unchanged. [`docs/mcp.md`](docs/mcp.md) updated.
+
 ### Security
 - **Reference evaluator rebuilt to the hosted engine (1.11.0, ruleset 2026.12.2).** The
   previous evaluator predated the engine's trust model and disagreed with production on

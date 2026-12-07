@@ -1,14 +1,21 @@
 # MCP Configuration
 
 Quesen speaks the Model Context Protocol at `https://api.senueren.co.za/mcp`
-(stateless Streamable HTTP). Any MCP client that supports Streamable HTTP can call
-`quesen.validate`, `quesen.simulate`, `quesen.report`, `quesen.health`, and
-`quesen.version` as tools.
+(stateless Streamable HTTP). Any MCP client that supports Streamable HTTP can call the
+six tools below.
 
-These five tools are the v1 scoring engine (`PROCEED` / `REVIEW` / `SKIP`). The MCP surface
-does **not** expose the TSC v2 authority decision (`POST /tsc/validate`), so a tool call
-over MCP returns no `input_snapshot_hash`, no `commit_sha` and no signed receipt. For
-signed, verifiable decisions use the HTTP API.
+There are two different engines behind these tools. Do not confuse them:
+
+- **`quesen.tsc_validate`** is the TSC v2 authority decision (`PASS` / `REVIEW` / `BLOCK` /
+  `SKIP`). It runs the same code as `POST /tsc/validate` and returns the same response,
+  including `input_snapshot_hash`, `commit_sha`, the v1 `signature` and the signed
+  `envelope`. Use this one to decide whether an agent action may proceed.
+- **`quesen.validate`** and **`quesen.simulate`** are the older v1 token-risk scoring engine
+  (`PROCEED` / `REVIEW` / `SKIP`). They return no signed receipt and do not evaluate a
+  security context.
+
+Execution grants ([`execution-grants.md`](execution-grants.md)) are HTTP only; there is no
+MCP tool for them yet.
 
 ---
 
@@ -49,6 +56,7 @@ Client hints:
 | `initialize`, `tools/list`, `ping`, `quesen.health`, `quesen.version` | Not required |
 | `quesen.validate`, `quesen.simulate` | Not required today. Rate limited, not metered |
 | `quesen.report` | **Required** (`X-API-Key`). Without a valid key the call returns JSON-RPC error `-32001` |
+| `quesen.tsc_validate` | **Required** (`X-API-Key`), same key, per-key rate limit and metering as `POST /tsc/validate`. Without a valid key: JSON-RPC error `-32001` |
 
 - The endpoint is rate limited per client address: 120 calls per minute by default. A
   batch costs one call per item. Over the limit the server answers HTTP `429` with
@@ -67,8 +75,13 @@ local engine build that is not distributed. Use the hosted Streamable HTTP endpo
 
 ---
 
-## Available tools (5)
+## Available tools (6)
 
+- **`quesen.tsc_validate`** — TSC v2 decision. The `arguments` object is the request body
+  of `POST /tsc/validate` (`tsc_version: "2.0"`, `subject`, `action`, `provenance`, ...).
+  The result carries the full response in `structuredContent` and as JSON text.
+  `REVIEW`, `BLOCK` and `SKIP` are normal results (`isError: false`); invalid input returns
+  the typed error envelope with `isError: true`. Requires an API key.
 - **`quesen.validate`** — the deterministic risk verdict. Returns `PROCEED`,
   `REVIEW`, or `SKIP` with `risk_score`, `confidence`, and
   `conflict_triggers`.
