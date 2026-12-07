@@ -11,6 +11,7 @@ verification currently stops.
 python3 verify/verify_receipts.py          # offline, stdlib-only
 python3 verify/verify_receipts.py --live   # also cross-check the live engine
 python3 verify/verify_receipt_envelope.py  # check the Ed25519 envelope on a real production receipt
+python3 verify/verify_settlement_receipt.py  # check the Ed25519 envelope on an ASP settlement receipt (test vector)
 ```
 
 ## The precise verification boundary
@@ -87,10 +88,27 @@ The older top-level `signature` covers four fields only
 (`decision`, `input_snapshot_hash`, `commit_sha`, `reasons`) and is kept for
 existing verifiers; [`verify_live_signing.py`](./verify_live_signing.py) checks it.
 
+### Settlement receipts
+
+ASP settlement receipts (`POST /asp/redeem`) carry their own Ed25519 `envelope`, signed
+with a key that is separate from the decision-receipt key and published at
+`GET /asp/keys`. [`verify_settlement_receipt.py`](./verify_settlement_receipt.py) checks
+the signature, the binding of every readable field, the binding to a quote and to the
+credited account, key use and retirement, and rejects tampering.
+
+The committed sample ([`samples/settlement_sample.json`](./samples/settlement_sample.json))
+is a **test vector**: it was minted by the engine's redemption code with a published test
+key and no payment took place. No production settlement receipt exists yet, so there is no
+production sample. `--live` checks the live key publication and verifies a receipt you
+supply with `--receipt`. The receipt's top-level `signature` is HMAC with a server-held
+secret and cannot be verified from outside. See
+[`docs/receipt-trust-model.md`](../docs/receipt-trust-model.md#settlement-receipts-asp).
+
 ## Files
 
 - [`verify_receipts.py`](./verify_receipts.py) — runnable, offline, stdlib-only verifier (`--live` optional).
 - [`verify_receipt_envelope.py`](./verify_receipt_envelope.py) — independent check of the v2 receipt envelope: signature, field binding, ruleset hash, input hash, tamper rejection. Offline on [`samples/`](./samples/) by default; `--live` for a fresh receipt.
+- [`verify_settlement_receipt.py`](./verify_settlement_receipt.py) — independent check of an ASP settlement receipt envelope: signature, field binding, quote and account binding, key use and retirement, tamper rejection. Offline on a test vector by default; `--live` for the published keys.
 - [`verify_kyc.py`](./verify_kyc.py) — the same offline/live reproduction for the KYC decision vectors.
 - [`verify_live_signing.py`](./verify_live_signing.py) — legacy four-field signature: checks a live production receipt's Ed25519 signature with an independent library, then tampers with every signed field, tries a wrong key, and lists the fields the signature does not cover.
 - [`three_way_match.json`](./three_way_match.json) — historical capture from 2026-09-02 (earlier engine; see above).

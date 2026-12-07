@@ -22,3 +22,20 @@ jobs:
           python-version: "3.11"
       - name: Offline egress/authority conformance (zero network, stdlib only)
         run: python3 evaluation/conformance/verify_conformance.py
+
+  # The committed receipt samples must keep verifying with an independent library
+  # (cryptography only, no Quesen code, no network): the production decision receipt
+  # envelope and the ASP settlement receipt test vector.
+  receipt-envelopes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the one dependency
+        run: pip install "cryptography>=42"
+      - name: Decision receipt envelope (offline, committed production receipt)
+        run: python3 verify/verify_receipt_envelope.py
+      - name: Settlement receipt envelope (offline, committed test vector)
+        run: python3 verify/verify_settlement_receipt.py

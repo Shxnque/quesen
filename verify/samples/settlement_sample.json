@@ -1,0 +1,76 @@
+{
+ "account": "a8c3a22a5ea1e03eca40b88039a9538cb32cb06702516900055d61179d7017c7",
+ "keys": {
+  "envelope": {
+   "legacy": "the receipt's `signature` field is HMAC-SHA256 with a server-held secret; it cannot be verified with these keys",
+   "preimage": "the bytes of base64url-decoded envelope.payload_b64",
+   "signed_fields": [
+    "key_id",
+    "signature_alg",
+    "receipt_type",
+    "receipt_version",
+    "protocol_version",
+    "receipt_id",
+    "quote_id",
+    "quote_sha256",
+    "provider_id",
+    "settlement_reference",
+    "credits_granted",
+    "account",
+    "settled_at"
+   ],
+   "version": 1
+  },
+  "keys": [
+   {
+    "alg": "ed25519",
+    "key_id": "asp-ed25519-test-vector",
+    "public_key_hex": "740cf318f6c2718d4c1656d854b1d2bd442933110a83f379db8cc16ffa3228ec",
+    "status": "test-vector",
+    "use": "asp-settlement-receipt"
+   }
+  ]
+ },
+ "note": "TEST VECTOR. Minted by the engine's redemption code with a published TEST key (seed = SHA-256 of the label below) and a test adapter. It is not a production receipt, no payment took place, and the key is not a production key.",
+ "quote": {
+  "amount_asserted": 5.0,
+  "amount_currency": "USD",
+  "credits": 1000,
+  "expires_at": "2026-12-07T09:10:00Z",
+  "issued_at": "2026-12-07T09:00:00Z",
+  "kid": "asp1",
+  "metadata": {
+   "resolver": "default",
+   "unit_usd": "0.005"
+  },
+  "protocol_version": "ASP/1.0",
+  "provider_hints": [],
+  "quote_id": "qte_883rVbqzXpMKGTt2t9tV",
+  "resource": "credits:1000",
+  "signature": "asp1.TXEZCV6gVILT1ASCekmMZdMYzt9Yb2HWllP7HzILdWY"
+ },
+ "receipt": {
+  "credits_granted": 1000,
+  "envelope": {
+   "alg": "ed25519",
+   "key_id": "asp-ed25519-test-vector",
+   "payload_b64": "eyJhY2NvdW50IjoiYThjM2EyMmE1ZWExZTAzZWNhNDBiODgwMzlhOTUzOGNiMzJjYjA2NzAyNTE2OTAwMDU1ZDYxMTc5ZDcwMTdjNyIsImNyZWRpdHNfZ3JhbnRlZCI6MTAwMCwia2V5X2lkIjoiYXNwLWVkMjU1MTktdGVzdC12ZWN0b3IiLCJwcm90b2NvbF92ZXJzaW9uIjoiQVNQLzEuMCIsInByb3ZpZGVyX2lkIjoidmVjdG9yLnRlc3QiLCJxdW90ZV9pZCI6InF0ZV84ODNyVmJxelhwTUtHVHQydDl0ViIsInF1b3RlX3NoYTI1NiI6IjY3NTI2NjkwMTliMjNiYjdmNTljMmEzMzY3Y2MyZWYxNDc5NmI2MmM0Yjg1NDdmMzMyMWVlNDdhMjQwZGQxMzciLCJyZWNlaXB0X2lkIjoicmNwXzZIUVNUZ3NhRlFVR0J1ZXJyV0hIIiwicmVjZWlwdF90eXBlIjoiYXNwLXNldHRsZW1lbnQiLCJyZWNlaXB0X3ZlcnNpb24iOjIsInNldHRsZWRfYXQiOiIyMDI2LTEyLTA3VDA5OjAxOjAwWiIsInNldHRsZW1lbnRfcmVmZXJlbmNlIjp7ImNoZWNrb3V0X3VybCI6bnVsbCwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wN1QwOTowMDozMFoiLCJwcm92aWRlcl9pZCI6InZlY3Rvci50ZXN0IiwicmVmZXJlbmNlX2lkIjoidGVzdC12ZWN0b3Itc2V0dGxlbWVudC0wMDAxIiwicmVmZXJlbmNlX3R5cGUiOiJpbnRlbnQifSwic2lnbmF0dXJlX2FsZyI6ImVkMjU1MTkifQ",
+   "signature": "bb14171554c19ae6e39cbf7caca57568f7aaad495ef7764633eec9cd478d9be312767ab7e3be228d9fb046bdf88bef42299dddcbe9bd4dd5337b10841ad5520d",
+   "version": 1
+  },
+  "kid": "asp1",
+  "protocol_version": "ASP/1.0",
+  "quote_id": "qte_883rVbqzXpMKGTt2t9tV",
+  "receipt_id": "rcp_6HQSTgsaFQUGBuerrWHH",
+  "settled_at": "2026-12-07T09:01:00Z",
+  "settlement_reference": {
+   "checkout_url": null,
+   "issued_at": "2026-12-07T09:00:30Z",
+   "provider_id": "vector.test",
+   "reference_id": "test-vector-settlement-0001",
+   "reference_type": "intent"
+  },
+  "signature": "asp1.ZINPgKbwJKU0r7zhXNVaKeKD1tZXSlhc3bTNCcVO8Zs"
+ },
+ "test_seed_label": "quesen public settlement-receipt test vector - NOT a production key"
+}
