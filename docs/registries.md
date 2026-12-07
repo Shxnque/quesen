@@ -27,7 +27,7 @@ state columns.
 | **ASI:One (Fetch.ai / ASI Alliance)** | 🟡 **Inference key live, listing pending.** `https://asi1.ai/developer` supports listing agents / MCP servers / tools via the developer dashboard. The held key is an **inference** key (verified: `POST https://api.asi1.ai/v1/chat/completions`, model `asi1-mini` → 200), not a publishing key — so agent/MCP listing is a dashboard action. Opportunity: the same key can power BEA's AI classifier (unblocks the prior HuggingFace credit-limit stall). | Operator dashboard action for listing. |
 | **OpenAI plugin manifest** | ✅ Prepared. [`.well-known/ai-plugin.json`](../.well-known/ai-plugin.json) points at `senueren.co.za`. | Auto-discovered by ChatGPT / OpenAI clients when hosted at the plugin URL. |
 | **LLM crawler summary** | ✅ Prepared. [`../llms.txt`](../llms.txt) at engine v1.11.0. | Auto-discovered by LLM crawlers. |
-| **Live MCP endpoint** | ✅ **Healthy · engine v1.11.0 · 5 tools live** at `https://api.senueren.co.za/mcp` | Verified via `initialize` / `tools/list` / `tools/call`. |
+| **Live MCP endpoint** | ✅ **Healthy · engine v1.11.0 · 6 tools live (5 v1 tools + `quesen.tsc_validate`, checked 2026-12-07)** at `https://api.senueren.co.za/mcp` | Verified via `initialize` / `tools/list` / `tools/call`. |
 
 ---
 

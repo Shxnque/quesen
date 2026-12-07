@@ -29,6 +29,7 @@ simulate = "quesen.simulate"
 report = "quesen.report"
 health = "quesen.health"
 version = "quesen.version"
+tsc_validate = "quesen.tsc_validate"  # TSC v2 decision with signed receipt; API key required
 
 [install.python]
 command = "pip install quesen-sdk"

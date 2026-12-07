@@ -157,6 +157,7 @@ reproducible. Fully auditable.
 - [Integration guide](docs/integrations.md)
 - [API reference](docs/api-reference.md)
 - [MCP setup](docs/mcp.md)
+- [Execution grants](docs/execution-grants.md) — single-use, action-bound permission an executor consumes before acting
 - [Pricing tiers](docs/pricing.md)
 - [FAQ](docs/faq.md)
 - [Registry status](docs/registries.md)
