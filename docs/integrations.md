@@ -48,7 +48,7 @@ const verdict = await q.validate({
   scam_keyword_count: 4,
 });
 
-if (verdict.decision === "SKIP") return;
+if (verdict.decision !== "PROCEED") return; // act only on PROCEED: REVIEW and SKIP both stop here
 ```
 
 Zero runtime dependencies. Works on Node 18+, Bun, Deno, and modern browsers

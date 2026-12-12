@@ -77,6 +77,9 @@ local engine build that is not distributed. Use the hosted Streamable HTTP endpo
 
 ## Available tools (6)
 
+The input schema of every tool is returned by JSON-RPC `tools/list`. The same catalogue is
+readable without an MCP client at `GET https://api.senueren.co.za/mcp/tools`.
+
 - **`quesen.tsc_validate`** — TSC v2 decision. The `arguments` object is the request body
   of `POST /tsc/validate` (`tsc_version: "2.0"`, `subject`, `action`, `provenance`, ...).
   The result carries the full response in `structuredContent` and as JSON text.

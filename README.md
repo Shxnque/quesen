@@ -82,8 +82,8 @@ q = QuesenClient(base_url="https://api.senueren.co.za",
                  api_key="YOUR_KEY")   # a sandbox key from /sandbox/keys works here
 
 verdict = q.validate(domain_age_days=1, engagement_ratio=0.95, scam_keyword_count=4)
-if verdict.decision == "SKIP":
-    return  # respect the deterministic answer
+if verdict.decision != "PROCEED":
+    return  # act only on PROCEED: REVIEW and SKIP both stop here
 ```
 
 ### JavaScript / TypeScript
@@ -158,6 +158,7 @@ reproducible. Fully auditable.
 - [API reference](docs/api-reference.md)
 - [MCP setup](docs/mcp.md)
 - [Execution grants](docs/execution-grants.md) — single-use, action-bound permission an executor consumes before acting
+- [Which key verifies what](docs/keys-and-verification.md) — the four signatures, their key sets, and what each one shows
 - [Pricing tiers](docs/pricing.md)
 - [FAQ](docs/faq.md)
 - [Registry status](docs/registries.md)
