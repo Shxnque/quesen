@@ -30,6 +30,9 @@ action ran.
 - Decision receipts: [`verify/README.md`](../verify/README.md),
   [`verify-live-receipt.md`](verify-live-receipt.md).
 - Settlement receipts: `verify/verify_settlement_receipt.py`.
+- Execution grants: `verify/verify_execution_grant.py` (test vector in
+  `evaluation/conformance/execution_grant_vector.json`; `--live` checks a real grant against
+  the hosted key set). A pass shows the issuer, not that the grant is unused.
 - Trust model and limits: [`receipt-trust-model.md`](receipt-trust-model.md).
 
 ## The `confidence` field

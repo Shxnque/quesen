@@ -39,3 +39,5 @@ jobs:
         run: python3 verify/verify_receipt_envelope.py
       - name: Settlement receipt envelope (offline, committed test vector)
         run: python3 verify/verify_settlement_receipt.py
+      - name: Execution grant envelope (offline, committed test vector)
+        run: python3 verify/verify_execution_grant.py

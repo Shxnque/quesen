@@ -172,3 +172,13 @@ deployment that issued it. Today there is one deployment.
 - An MCP tool for grants.
 - A public conformance vector set for the grant envelope.
 - Listing or auditing grants through the API.
+
+## SDK helpers and offline verification
+
+- Python (`quesen_sdk.grants`) and JavaScript (`requestGrant`, `consumeGrant`,
+  `runWithGrant`): request a grant, consume it, and guard an executor function so that it
+  never runs without a confirmed consumption. In the SDK repositories; not yet in a
+  published release.
+- `verify/verify_execution_grant.py` verifies a grant envelope offline against the grant
+  key set, and runs in CI on the vector in `evaluation/conformance/execution_grant_vector.json`.
+
