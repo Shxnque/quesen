@@ -54,7 +54,11 @@ engine    signature, expiry, audience, action hash, then one atomic issued -> co
 Sensitive actions (payment, code execution, data egress, data write, file access, and any
 tool with a financial, admin, exec, write or filesystem capability) reach `PASS` only with a
 verified attestation from an operator-registered attester. With no attesters registered,
-which is the production default, **no sensitive action can obtain a grant**.
+which is the production default, **no sensitive action can obtain a grant**. To get past
+that, see [`attester-onboarding.md`](attester-onboarding.md). A grant issued on a decision
+that relied on a sandbox account's own attester carries `assurance: "sandbox_self_attested"`
+in its signed payload; an executor that needs operator-established trust must refuse a
+grant with that field.
 
 ## 4. API contract
 

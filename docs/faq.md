@@ -25,14 +25,14 @@ framework-neutral, LLM-neutral by design (Doctrine §11).
 
 ### What chains does Quesen support for on-chain enrichment?
 
-Seven EVM chains as of v1.6.0: Ethereum, Base, Arbitrum, Optimism, Polygon,
-BNB, Avalanche. Non-EVM adapters (Solana, Sui, Cosmos) are deferred pending an
-integrator conversation.
+Not on the hosted engine today. Chain probes exist for seven EVM chains (Ethereum, Base,
+Arbitrum, Optimism, Polygon, BNB, Avalanche), but the rules that would use them are not
+finished, so it is switched off and `GET /version` reports `onchain_enabled: false`.
 
 ### What does the API cost?
 
-See [`pricing.md`](pricing.md). TL;DR: free tier with 1,000 calls / month, paid
-tiers from $49 / month.
+The sandbox is free. Paid plans are arranged by conversation and invoice; see
+[`pricing.md`](pricing.md) for what each includes.
 
 ### Can I self-host?
 

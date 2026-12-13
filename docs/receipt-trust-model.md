@@ -81,8 +81,16 @@ Every receipt shows both sides in the signed `trust_assessment` block: the decla
 value and the effective value the decision used.
 
 The hosted engine currently has **no attesters and no trusted destinations registered**
-(`GET /tsc/version` → `trust`). On the hosted engine today, therefore, no sensitive
-action returns `PASS`: the best outcome is `REVIEW`.
+(`GET /tsc/version` → `trust`). For an account that has not onboarded an attester,
+therefore, no sensitive action returns `PASS`: the best outcome is `REVIEW`.
+
+Two routes change that, both described in [`attester-onboarding.md`](attester-onboarding.md).
+A pilot brings its own attester, which we register. A sandbox key may register an attester
+for itself in order to evaluate the `PASS` and grant path; that attester verifies only for
+the key that registered it, and every receipt that relied on it carries
+`trust_assessment.attestation.assurance = "sandbox_self_attested"` and the tag
+`sandbox_self_attested` inside the signed envelope. Treat that label as "no independent
+trust": the caller vouched for itself.
 
 ## Confidence
 

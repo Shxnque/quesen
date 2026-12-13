@@ -158,6 +158,7 @@ reproducible. Fully auditable.
 - [API reference](docs/api-reference.md)
 - [MCP setup](docs/mcp.md)
 - [Execution grants](docs/execution-grants.md) — single-use, action-bound permission an executor consumes before acting
+- [Attester onboarding](docs/attester-onboarding.md) — how a sensitive action reaches `PASS`: sandbox self-attest for evaluation, bring your own attester for a pilot
 - [Which key verifies what](docs/keys-and-verification.md) — the four signatures, their key sets, and what each one shows
 - [Pricing tiers](docs/pricing.md)
 - [FAQ](docs/faq.md)

@@ -2,7 +2,7 @@
 
 Quesen speaks the Model Context Protocol at `https://api.senueren.co.za/mcp`
 (stateless Streamable HTTP). Any MCP client that supports Streamable HTTP can call the
-six tools below.
+eight tools below (the live list is at `GET /mcp/tools`).
 
 There are two different engines behind these tools. Do not confuse them:
 
@@ -14,8 +14,9 @@ There are two different engines behind these tools. Do not confuse them:
   (`PROCEED` / `REVIEW` / `SKIP`). They return no signed receipt and do not evaluate a
   security context.
 
-Execution grants ([`execution-grants.md`](execution-grants.md)) are HTTP only; there is no
-MCP tool for them yet.
+Execution grants ([`execution-grants.md`](execution-grants.md)) are available over MCP as
+**`quesen.grant_request`** and **`quesen.grant_consume`**. They run the same code as
+`POST /tsc/grants` and `POST /tsc/grants/consume` and need an API key.
 
 ---
 

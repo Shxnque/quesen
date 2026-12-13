@@ -1,41 +1,25 @@
-# Pricing
+# Plans
 
-> **All prices are USD.** Crypto (USDC / ETH / stablecoins via Coinbase
-> Commerce) is a settlement layer only.
->
-> Prices are indicative for the current release; the live catalog is served
-> from [`GET /billing/plans`](https://api.senueren.co.za/billing/plans)
-> and env-overridable per deployment.
+Plan prices are not published while there is no online checkout. The sandbox is free and
+immediate; anything above it is arranged by conversation and paid by invoice
+(`info@senueren.co.za`). Prices will return here when a payment route exists.
 
-## Subscription tiers
+## What each plan includes
 
-| Tier | Monthly | Included /validate | Overage / call | Rate limit | Audience |
-| --- | ---: | ---: | ---: | ---: | --- |
-| **Developer Free** | $0 | 1,000 | $0.005 | 30 rpm | Solo builders |
-| **Starter** | $49 | 25,000 | $0.003 | 120 rpm | Single production agent |
-| **Professional** | $249 | 250,000 | $0.0015 | 600 rpm | Multi-agent fleets, DAOs, protocol treasuries |
-| **Enterprise** | $1,499 | 2,000,000 | $0.0008 | 3,000 rpm | Institutional integrators, protocol layers |
+| Plan | Route | Includes |
+| --- | --- | --- |
+| **Sandbox** | Free, self-serve: `POST /sandbox/keys` | Risk score, typed security decisions with signed receipts, execution grants, sandbox self-attestation ([`attester-onboarding.md`](attester-onboarding.md)). Rate limited |
+| **Starter** | By conversation | One production agent, higher rate limit and monthly call allowance, `/simulate`, email support |
+| **Professional** | By conversation | Agent fleets, your own attester registered for a pilot, larger allowance, priority engineering support |
+| **Enterprise** | By conversation | Custom limits, written service terms, procurement and security paperwork, rules designed with your risk team |
 
-## Pay-per-call packs
+## What is not included in any plan today
 
-One-shot top-ups. Perfect for exploratory workloads and evaluation without a
-subscription.
+- **On-chain enrichment.** The chain probes exist for seven EVM chains, but the rules that
+  would use them are not finished, so it is switched off. `GET /version` reports
+  `onchain_enabled: false`.
+- **Online card or crypto checkout.** `GET /version` reports both billing providers as
+  not configured.
 
-| Pack | Calls | Price | Unit cost |
-| --- | ---: | ---: | ---: |
-| **10K pack** | 10,000 | $39 | $0.0039 |
-| **100K pack** | 100,000 | $299 | $0.00299 |
-| **1M pack** | 1,000,000 | $1,999 | $0.001999 |
-
-## Payment rails
-
-- **Card / ACH / SEPA** via Stripe Checkout.
-- **Crypto** via Coinbase Commerce (USDC, ETH, DAI, USDT, BTC, LTC, and every
-  other coin Coinbase Commerce natively supports; multi-chain routing is
-  provider-side).
-
-## Enterprise
-
-Dedicated support channel, contractual SLA, compliance / procurement
-paperwork, co-designed Conflict Matrix rules, and named integrator status on
-[senueren.co.za](https://senueren.co.za). Contact `shinque03@gmail.com`.
+The machine-readable catalogue at `GET /billing/plans` still carries the list prices the
+engine was configured with. They are not an offer until a payment route exists.

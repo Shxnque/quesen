@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (hosted API, 2026-12-13)
+- **Attester onboarding.** A sandbox key can register one attester for itself
+  (`POST /sandbox/attesters`) to take a sensitive action to `PASS` and obtain a grant while
+  evaluating; receipts and grants that relied on it are labelled `sandbox_self_attested`
+  inside the signed payload, and the attester verifies only for the key that registered it.
+  Pilots bring their own attester, which the operator registers. The default for every
+  other account is unchanged: no attester, no `PASS` on a sensitive action. Guide:
+  `docs/attester-onboarding.md`; token helper: `verify/attester_tool.py`.
+
+### Changed (2026-12-13)
+- `docs/mcp.md`: eight tools, including `quesen.grant_request` and `quesen.grant_consume`.
+- `docs/pricing.md`: plan prices removed until a payment route exists; states what each plan
+  includes and that on-chain enrichment is switched off and in no plan.
+
 ### Added (hosted API, 2026-12-07)
 - **Execution grants.** `POST /tsc/grants` issues a signed, single-use grant for one exact
   action when the engine's own decision is `PASS`; the executor calls
