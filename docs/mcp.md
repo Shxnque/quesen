@@ -76,7 +76,7 @@ local engine build that is not distributed. Use the hosted Streamable HTTP endpo
 
 ---
 
-## Available tools (6)
+## Available tools (8)
 
 The input schema of every tool is returned by JSON-RPC `tools/list`. The same catalogue is
 readable without an MCP client at `GET https://api.senueren.co.za/mcp/tools`.

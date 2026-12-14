@@ -19,6 +19,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   other account is unchanged: no attester, no `PASS` on a sensitive action. Guide:
   `docs/attester-onboarding.md`; token helper: `verify/attester_tool.py`.
 
+### Changed (2026-12-14)
+- **On-chain enrichment is live on the chains that pass a production gate** (Optimism on
+  2026-12-14), listed at `GET /version` under the new field `onchain_configured_chains`.
+  Fixed before it was switched on: contract age is read from the creation transaction; holder
+  shares are computed against total supply with balances read from the chain; a contract
+  without `owner()` is no longer reported as renounced. A chain that is not configured
+  answers `status: "no_config"`.
+- `docs/pricing.md`: plan prices are back, with the invoice route and written terms
+  (activation, renewal, cancellation, what is not automated). `GET /billing/plans` carries a
+  `purchase` field. Call packs are not sold yet.
+- `docs/mcp.md` heading, `docs/registries.md`, `docs/tutorials/openclaw-plugin.md`: eight
+  tools, matching `GET /mcp/tools`.
+
 ### Changed (2026-12-13)
 - `docs/mcp.md`: eight tools, including `quesen.grant_request` and `quesen.grant_consume`.
 - `docs/pricing.md`: plan prices removed until a payment route exists; states what each plan

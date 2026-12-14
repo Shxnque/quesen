@@ -51,7 +51,7 @@ behavior other than latency measurement.
 
 - **Not KYC.** Quesen scores risk, not identity.
 - **Not a chatbot / LLM wrapper.** No prompts anywhere in `/validate`.
-- **Not chain-locked.** On-chain enrichment supports 7 EVM chains via a
+- **Not chain-locked.** On-chain enrichment knows 7 EVM chains (configured live only where a production gate passes; see `GET /version`) via a
   provider-agnostic RPC layer.
 - **Not framework-locked.** Every SDK is a thin HTTP wrapper; the core has zero
   framework dependencies.

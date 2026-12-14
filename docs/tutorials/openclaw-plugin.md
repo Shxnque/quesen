@@ -23,8 +23,9 @@ the active file). Add the `quesen` server:
 }
 ```
 
-Save. Restart the OpenClaw Gateway. Five tools appear in the tool list of
-every local agent:
+Save. Restart the OpenClaw Gateway. Eight tools appear in the tool list of
+every local agent. The five v1 tools are listed here; `quesen.tsc_validate`,
+`quesen.grant_request` and `quesen.grant_consume` are described in [`../mcp.md`](../mcp.md):
 
 - `quesen.validate` — deterministic risk verdict
 - `quesen.simulate` — counterfactual scoring with weight / threshold overrides
