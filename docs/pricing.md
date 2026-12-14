@@ -37,4 +37,4 @@ email. You get a reply within one working day and an invoice in US dollars.
 ## On-chain enrichment
 
 Included on every plan, on the chains listed live at `GET /version` under
-`onchain_configured_chains` (Optimism on 2026-12-14). See [`faq.md`](faq.md).
+`onchain_configured_chains` (Ethereum and Optimism on 2026-12-14). See [`faq.md`](faq.md).

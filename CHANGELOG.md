@@ -20,8 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `docs/attester-onboarding.md`; token helper: `verify/attester_tool.py`.
 
 ### Changed (2026-12-14)
-- **On-chain enrichment is live on the chains that pass a production gate** (Optimism on
-  2026-12-14), listed at `GET /version` under the new field `onchain_configured_chains`.
+- **On-chain enrichment is live on the chains that pass a production gate** (Ethereum and
+  Optimism on 2026-12-14), listed at `GET /version` under the new field `onchain_configured_chains`.
   Fixed before it was switched on: contract age is read from the creation transaction; holder
   shares are computed against total supply with balances read from the chain; a contract
   without `owner()` is no longer reported as renounced. A chain that is not configured

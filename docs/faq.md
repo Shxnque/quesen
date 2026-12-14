@@ -29,7 +29,9 @@ Only the chains listed live at `GET /version` under `onchain_configured_chains`.
 deploy the engine tests each known chain from the production host (contract age from the
 creation transaction, source verification, holder shares against total supply with balances
 read from the chain) and configures only the chains that pass. On 2026-12-14 that was
-**Optimism**. `onchain_supported_chains` lists the seven chains the code knows; a request for
+**Ethereum and Optimism**. The data comes from public RPC nodes and block explorers with no
+service level: when one is slow the answer is `status: "partial"` with an `unknown_reason`
+for each value it could not read, and no rule acts on an unknown value. `onchain_supported_chains` lists the seven chains the code knows; a request for
 a chain that is not configured returns `onchain_enrichment.status: "no_config"`.
 
 ### What does the API cost?
