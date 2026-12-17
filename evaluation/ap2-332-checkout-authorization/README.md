@@ -69,3 +69,15 @@ python3 verify_ap2_332.py          # prints JSON; exits 0 iff every sdk_result m
 `vectors.json` is the static declaration (inputs + expected sdk_result +
 authorization_meaning + spec citation per vector). `verify_ap2_332.py` regenerates
 `vectors.result.json` from the live SDK so the declaration stays checkable.
+
+## Related cases in this directory
+
+- `C4b-payment-terms.md`: UCP payment terms (Pay Now vs Net-30), raised by @arjun2075.
+- `F1-F5-fulfillment-destination.md` with `F1-F5-fulfillment-destination.results.json`:
+  the fulfillment destination, contributed by @Srivatsa03 (PR #2). These rows are produced by
+  `shipjack ap2-vectors` from https://github.com/Srivatsa03/shipjack, not by `verify_ap2_332.py`.
+  Re-run by Shxnque on 2026-12-17 with shipjack `b1da519` and the AP2 SDK installed from a
+  checkout at `e1ea56d`: all five rows match the committed results once the per-run hashes
+  are masked (keys are fresh on every run). The only other difference is the
+  `ap2_sdk_commit` field, which reads `unknown` when the SDK is installed from a local
+  checkout instead of the git URL.
